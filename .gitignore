@@ -1,0 +1,21 @@
+# 构建产物
+bin/
+obj/
+dist/
+_publish_single/
+_publish/
+artifacts/
+*.user
+*.suo
+.vs/
+*.trx
+
+# 本地研究与故障取证：不属于产品，也不适合公开
+_research/
+
+# 发布用压缩包与根目录单文件产物（由 Release 分发，不入库）
+*.zip
+/Lidless.exe
+
+# 本机运行时数据（不在仓库内，列出来避免误提交）
+*.log
