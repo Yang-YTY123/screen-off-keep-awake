@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lidless · 内屏熄屏工具 — 真正关掉笔记本背光，机器继续全速跑</title>
+<meta name="description" content="Lidless 让笔记本内屏真正断电熄灭（连背光一起灭），同时保持系统全速运行：不睡眠、不进现代待机、不冻结，按任意键一次点亮，永不锁屏。Windows 10/11 x64 开源小工具，MIT 许可。">
+<meta name="keywords" content="Lidless,笔记本关屏,关屏继续运行,熄屏保活,关闭显示器不睡眠,Windows 关屏,Modern Standby,SC_MONITORPOWER,合盖不休眠,屏幕关闭 继续跑,laptop screen off keep running,turn off display without sleeping">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0f1115">
+<link rel="canonical" href="https://yang-yty123.github.io/screen-off-keep-awake/">
+<link rel="alternate" hreflang="zh-CN" href="https://yang-yty123.github.io/screen-off-keep-awake/?lang=zh">
+<link rel="alternate" hreflang="en" href="https://yang-yty123.github.io/screen-off-keep-awake/?lang=en">
+<link rel="alternate" hreflang="x-default" href="https://yang-yty123.github.io/screen-off-keep-awake/">
+<link rel="sitemap" type="application/xml" title="Sitemap" href="sitemap.xml">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1115'/%3E%3Crect x='5' y='6' width='22' height='15' rx='2.5' fill='none' stroke='%2339e0b8' stroke-width='2'/%3E%3Cpath d='M3 25h26' stroke='%2339e0b8' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M16 9.2v4.1' stroke='%2339e0b8' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M14.48 10.24a3.6 3.6 0 1 0 3.04 0' fill='none' stroke='%2339e0b8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Lidless">
+<meta property="og:title" content="Lidless · 内屏熄屏工具 — 真正关掉笔记本背光">
+<meta property="og:description" content="把笔记本内屏真正关掉，机器继续全速跑：不睡眠、不进现代待机、不冻结，一次点亮，永不锁屏。">
+<meta property="og:url" content="https://yang-yty123.github.io/screen-off-keep-awake/">
+<meta property="og:image" content="https://yang-yty123.github.io/screen-off-keep-awake/site-assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lidless 社交预览图：真正关掉笔记本背光，机器继续全速跑">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Lidless · 内屏熄屏工具 — 真正关掉笔记本背光">
+<meta name="twitter:description" content="把笔记本内屏真正关掉，机器继续全速跑：不睡眠、不进现代待机、不冻结，一次点亮，永不锁屏。">
+<meta name="twitter:image" content="https://yang-yty123.github.io/screen-off-keep-awake/site-assets/og.png">
+<meta name="twitter:image:alt" content="Lidless 社交预览图：真正关掉笔记本背光，机器继续全速跑">
+
+<style>
+  :root{
+    --bg:#0f1115;
+    --bg-soft:#0c0e12;
+    --card:#171a21;
+    --card-2:#1b1f28;
+    --line:#242a35;
+    --line-soft:#1e232c;
+    --text:#e6e8ee;
+    --muted:#9aa3b2;
+    --dim:#6f7889;
+    --accent:#2f7cf6;
+    --accent-hover:#4a8df8;
+    --cyan:#39e0b8;
+    --danger:#ff9191;
+    --radius:14px;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;scroll-padding-top:88px;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    background:radial-gradient(1100px 540px at 50% -220px,rgba(47,124,246,.10),transparent 70%),var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB","Source Han Sans SC","Noto Sans CJK SC",sans-serif;
+    font-size:16px;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  html[data-lang="zh"] .lang-en,
+  html[data-lang="en"] .lang-zh{display:none !important}
+  img{max-width:100%}
+  a{color:var(--accent-hover)}
+  ::selection{background:rgba(47,124,246,.35);color:#fff}
+  :focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:6px}
+  .wrap{width:min(100% - 44px,1120px);margin-inline:auto}
+  .skip{
+    position:absolute;left:-9999px;top:0;z-index:100;
+    background:var(--card);color:var(--text);padding:10px 16px;border-radius:0 0 8px 0;
+    border:1px solid var(--line);text-decoration:none;font-size:14px;
+  }
+  .skip:focus{left:0}
+
+  /* header */
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(15,17,21,.88);
+    -webkit-backdrop-filter:blur(14px);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .header-inner{display:flex;align-items:center;gap:26px;min-height:68px}
+  .brand{display:inline-flex;align-items:center;gap:11px;color:var(--text);text-decoration:none;flex:none}
+  .brand .logo-mark{flex:none;display:block}
+  .brand-name{font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1}
+  .brand-sub{font-size:12.5px;color:var(--dim);line-height:1;padding-top:3px;white-space:nowrap}
+  .nav{display:flex;align-items:center;gap:2px;margin-left:auto}
+  .nav a{
+    color:var(--muted);text-decoration:none;font-size:14px;line-height:1;
+    padding:9px 11px;border-radius:8px;transition:color .15s,background .15s;
+  }
+  .nav a:hover{color:var(--text);background:var(--card)}
+  .header-actions{display:flex;align-items:center;gap:10px;margin-left:auto}
+  .nav + .header-actions{margin-left:0}
+  .lang-toggle{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-width:92px;height:36px;padding:0 13px;
+    background:var(--card);border:1px solid var(--line);border-radius:9px;
+    color:var(--text);font:inherit;font-size:13px;font-weight:500;line-height:1;
+    cursor:pointer;transition:background .15s,border-color .15s;
+  }
+  .lang-toggle:hover{background:var(--card-2);border-color:#303747}
+  .lang-toggle svg{width:15px;height:15px;color:var(--muted);flex:none}
+
+  /* hero */
+  .hero{padding:78px 0 66px;overflow:hidden}
+  .hero-grid{display:grid;grid-template-columns:1.06fr .94fr;gap:56px;align-items:center}
+  .eyebrow{
+    display:flex;align-items:center;gap:9px;
+    margin:0 0 12px;font-size:12.5px;font-weight:600;
+    letter-spacing:.09em;text-transform:uppercase;color:var(--muted);
+  }
+  .eyebrow .dot{
+    width:7px;height:7px;border-radius:50%;background:var(--cyan);flex:none;
+    box-shadow:0 0 0 4px rgba(57,224,184,.12);
+  }
+  h1{
+    margin:0 0 22px;
+    font-size:clamp(33px,4.3vw,52px);
+    line-height:1.16;letter-spacing:-.028em;font-weight:700;
+  }
+  html[data-lang="en"] h1{font-size:clamp(31px,3.6vw,42px);line-height:1.14}
+  .lead{margin:0 0 30px;max-width:60ch;font-size:17px;line-height:1.72;color:var(--muted)}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:9px;
+    min-height:46px;padding:0 20px;border-radius:10px;
+    border:1px solid transparent;text-decoration:none;
+    font-size:15px;font-weight:600;line-height:1;
+    transition:background .15s,border-color .15s,transform .15s;
+  }
+  .btn svg{width:17px;height:17px;flex:none}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{background:var(--accent-hover)}
+  .btn-ghost{background:var(--card);border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{background:var(--card-2);border-color:#303747}
+  .btn:active{transform:translateY(1px)}
+  .cta-note{margin:14px 0 0;font-size:13px;color:var(--dim)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:24px 0 0;padding:0}
+  .chips li{
+    font-size:12.5px;line-height:1.4;color:var(--muted);
+    background:#14171e;border:1px solid var(--line);
+    padding:5px 10px;border-radius:999px;
+  }
+  .hero-visual{position:relative;min-width:0}
+  .hero-svg{display:block;width:100%;height:auto}
+
+  /* sections */
+  .section{padding:74px 0;border-top:1px solid var(--line-soft)}
+  .section-head{max-width:760px;margin-bottom:34px}
+  h2{
+    margin:0 0 12px;
+    font-size:clamp(26px,2.9vw,34px);
+    line-height:1.24;letter-spacing:-.022em;font-weight:700;
+  }
+  .section-lead{margin:0;max-width:66ch;color:var(--muted);font-size:16.5px}
+  .cards{display:grid;gap:16px}
+  .card{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:24px;
+  }
+
+  /* features */
+  .features-grid{grid-template-columns:repeat(2,1fr)}
+  .feature{display:flex;flex-direction:column;gap:9px}
+  .feature-icon{
+    display:grid;place-items:center;width:38px;height:38px;margin-bottom:4px;
+    border-radius:10px;background:rgba(47,124,246,.12);
+    border:1px solid rgba(47,124,246,.24);color:#95bbff;
+  }
+  .feature-icon svg{width:19px;height:19px}
+  .feature h3{margin:0;font-size:16.5px;line-height:1.45;letter-spacing:-.01em}
+  .feature p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.68}
+  code{
+    font-family:ui-monospace,SFMono-Regular,"Cascadia Mono","Cascadia Code",Consolas,monospace;
+    font-size:.87em;color:#cdd6e6;background:#11141a;
+    border:1px solid var(--line-soft);border-radius:5px;padding:1px 5px;
+    white-space:nowrap;
+  }
+  .strip{
+    margin:22px 0 0;padding:13px 18px;
+    background:#13171d;border-left:2px solid var(--cyan);
+    border-radius:0 10px 10px 0;color:var(--muted);font-size:14px;
+  }
+
+  /* screenshots */
+  .shots{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+  .shot{
+    display:flex;flex-direction:column;margin:0;
+    background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:10px;
+  }
+  .shot img{display:block;width:100%;height:auto;border-radius:8px;background:#0a0c10}
+  .shot figcaption{padding:10px 6px 2px;color:var(--muted);font-size:13px;line-height:1.55}
+  .shot--overlay{grid-column:1/-1}
+  .shot--overlay .shot-media{
+    aspect-ratio:21/9;background:#000;border:1px solid #0a0a0a;
+    border-radius:8px;overflow:hidden;
+  }
+  .shot--overlay img{width:100%;height:100%;object-fit:cover;border-radius:0}
+
+  /* why */
+  .why-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .why-card h3{margin:0 0 18px;font-size:17.5px;line-height:1.4;letter-spacing:-.01em}
+  .measure-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .measure-list li{padding-bottom:14px;border-bottom:1px solid var(--line-soft)}
+  .measure-list li:last-child{padding-bottom:0;border-bottom:0}
+  .measure-label{
+    margin:0 0 4px;font-size:11.5px;font-weight:600;
+    letter-spacing:.07em;text-transform:uppercase;color:var(--dim);
+  }
+  .measure-value{margin:0;font-size:14.5px;line-height:1.65;color:#d5dae5}
+  .measure-value b{color:var(--danger);font-weight:650;white-space:nowrap}
+  .fine{
+    margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line-soft);
+    color:var(--dim);font-size:12.5px;line-height:1.65;
+  }
+  .steps{list-style:none;counter-reset:step;margin:0;padding:0;display:grid;gap:13px}
+  .steps li{
+    counter-increment:step;position:relative;
+    padding-left:34px;color:var(--muted);font-size:14.5px;line-height:1.65;
+  }
+  .steps li::before{
+    content:counter(step);
+    position:absolute;left:0;top:1px;
+    display:grid;place-items:center;width:22px;height:22px;
+    border-radius:6px;background:#11151d;border:1px solid var(--line);
+    color:#a9bedd;font-size:11.5px;font-weight:600;
+  }
+  .conclusion{
+    margin:20px 0 0;padding:16px 18px;
+    background:#121922;border:1px solid #1d2a3a;border-left:3px solid var(--cyan);
+    border-radius:10px;color:#c8d1df;font-size:14.5px;line-height:1.7;
+  }
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:0}
+  .stat{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:20px;
+  }
+  .stat-value{
+    margin:0 0 3px;font-size:26px;font-weight:700;line-height:1.2;
+    letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:#f3f5f9;
+  }
+  .stat-value .unit{font-size:.62em;font-weight:600;color:var(--muted);letter-spacing:0}
+  .stat-label{margin:0 0 6px;font-size:13.5px;color:#cbd2de}
+  .stat-note{margin:0;font-size:12.5px;line-height:1.55;color:var(--dim)}
+
+  /* limits */
+  .limits{
+    background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);overflow:hidden;
+  }
+  .limit{
+    display:grid;grid-template-columns:210px 1fr;gap:26px;
+    padding:21px 24px;border-bottom:1px solid var(--line-soft);
+  }
+  .limit:last-child{border-bottom:0}
+  .limit h3{margin:0;font-size:15px;line-height:1.55;letter-spacing:-.005em}
+  .limit p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.68}
+
+  /* footer */
+  .site-footer{background:var(--bg-soft);border-top:1px solid var(--line);padding:46px 0 26px}
+  .footer-grid{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:36px}
+  .footer-brand .brand-name{font-size:17px}
+  .footer-tagline{margin:13px 0 0;max-width:36ch;color:var(--muted);font-size:14px;line-height:1.65}
+  .footer-nav h3{
+    margin:0 0 12px;font-size:11.5px;font-weight:600;
+    letter-spacing:.1em;text-transform:uppercase;color:var(--dim);
+  }
+  .footer-nav ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .footer-nav a{color:var(--muted);font-size:14px;text-decoration:none}
+  .footer-nav a:hover{color:var(--text)}
+  .footer-bottom{
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;
+    margin-top:34px;padding-top:20px;border-top:1px solid var(--line-soft);
+    color:var(--dim);font-size:12.5px;
+  }
+  .footer-bottom p{margin:0}
+  .footer-bottom .disclaimer{color:var(--muted)}
+
+  @media (max-width:1100px){
+    .shots{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:900px){
+    .nav{display:none}
+    .hero{padding:56px 0 44px}
+    .hero-grid{grid-template-columns:1fr;gap:38px}
+    .hero-visual{max-width:480px}
+    .section{padding:56px 0}
+    .features-grid,.why-grid,.shots,.stats,.footer-grid{grid-template-columns:1fr}
+    .shots{gap:16px}
+    .shot--overlay .shot-media{aspect-ratio:16/10}
+    .limit{grid-template-columns:1fr;gap:7px;padding:20px}
+    .footer-grid{gap:26px}
+    .brand-sub{display:none}
+  }
+  @media (max-width:520px){
+    .wrap{width:calc(100% - 32px)}
+    .cta-row .btn{width:100%}
+    .card{padding:20px}
+    .footer-bottom{flex-direction:column}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none !important;animation:none !important}
+  }
+</style>
+<script>
+  (function () {
+    try {
+      var p = new URLSearchParams(window.location.search).get('lang');
+      var s = null;
+      try { s = window.localStorage.getItem('lidless-lang'); } catch (e) {}
+      var l = (p === 'en' || p === 'zh') ? p : ((s === 'en' || s === 'zh') ? s : 'zh');
+      document.documentElement.setAttribute('data-lang', l);
+      document.documentElement.lang = (l === 'zh') ? 'zh-CN' : 'en';
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body>
+<a class="skip" href="#main"><span class="lang-zh">跳到主要内容</span><span class="lang-en">Skip to content</span></a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top">
+      <svg class="logo-mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true" focusable="false">
+        <rect x="5" y="6" width="22" height="15" rx="2.5" fill="none" stroke="#39e0b8" stroke-width="1.8"/>
+        <path d="M3 25h26" stroke="#39e0b8" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M16 9.2v4.1" stroke="#39e0b8" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M14.48 10.24a3.6 3.6 0 1 0 3.04 0" fill="none" stroke="#39e0b8" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <span class="brand-name">Lidless</span>
+      <span class="brand-sub"><span class="lang-zh">内屏熄屏工具</span><span class="lang-en">Laptop panel off</span></span>
+    </a>
+    <nav class="nav" aria-label="Sections / 页面导航">
+      <a href="#features"><span class="lang-zh">特性</span><span class="lang-en">Features</span></a>
+      <a href="#screens"><span class="lang-zh">截图</span><span class="lang-en">Screenshots</span></a>
+      <a href="#how"><span class="lang-zh">原理</span><span class="lang-en">How it works</span></a>
+      <a href="#data"><span class="lang-zh">实测</span><span class="lang-en">Measurements</span></a>
+      <a href="#limits"><span class="lang-zh">限制</span><span class="lang-en">Limits</span></a>
+    </nav>
+    <div class="header-actions">
+      <button class="lang-toggle" id="lang-toggle" type="button" aria-label="Switch to English">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z" stroke-linejoin="round"/>
+        </svg>
+        <span class="lang-zh">English</span><span class="lang-en">中文</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="lang-zh">Windows 10/11 x64 · v1.0.0 · 内屏熄屏工具</span>
+          <span class="lang-en">Windows 10/11 x64 · v1.0.0 · laptop panel off</span>
+        </p>
+        <h1>
+          <span class="lang-zh">把笔记本内屏真正关掉，<br>机器继续全速跑。</span>
+          <span class="lang-en">Turn the panel truly off.<br>The machine keeps running.</span>
+        </h1>
+        <p class="lead">
+          <span class="lang-zh">Lidless 让 Windows 切断内屏面板供电——背光跟着熄灭——同时用系统保活请求按住机器：不睡眠、不进现代待机、不冻结。按任意键一次点亮，全程不锁屏。</span>
+          <span class="lang-en">Lidless makes Windows cut power to the internal panel — backlight and all — while a system keep-alive request holds the machine awake: no sleep, no Modern Standby, no freeze. One key brings it back, and it never locks the screen.</span>
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/Yang-YTY123/screen-off-keep-awake/releases/latest" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M12 4v11m0 0 4.2-4.2M12 15l-4.2-4.2M5 19.5h14"/>
+            </svg>
+            <span class="lang-zh">下载</span><span class="lang-en">Download</span>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/Yang-YTY123/screen-off-keep-awake" target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+              <path d="M14 5h5v5M19 5l-8.5 8.5M11 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V13"/>
+            </svg>
+            <span class="lang-zh">GitHub 仓库</span><span class="lang-en">GitHub repo</span>
+          </a>
+        </div>
+        <p class="cta-note">
+          <span class="lang-zh">自包含单文件，不需要安装 .NET；普通用户运行，无需管理员。</span>
+          <span class="lang-en">One self-contained file, no .NET install, no admin rights.</span>
+        </p>
+        <ul class="chips">
+          <li>MIT License</li>
+          <li><span class="lang-zh">无需管理员</span><span class="lang-en">No admin</span></li>
+          <li><span class="lang-zh">约 94 MB 单文件</span><span class="lang-en">~94 MB single file</span></li>
+        </ul>
+      </div>
+      <div class="hero-visual" aria-hidden="true">
+        <svg class="hero-svg" viewBox="0 0 460 320" role="presentation" focusable="false">
+          <defs>
+            <radialGradient id="heroGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#39e0b8" stop-opacity="0.15"/>
+              <stop offset="100%" stop-color="#39e0b8" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="heroScreen" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1a2233"/>
+              <stop offset="100%" stop-color="#0a0d13"/>
+            </linearGradient>
+            <linearGradient id="heroBase" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1c222c"/>
+              <stop offset="100%" stop-color="#12151b"/>
+            </linearGradient>
+            <filter id="heroShadow" x="-40%" y="-200%" width="180%" height="500%">
+              <feGaussianBlur stdDeviation="11"/>
+            </filter>
+          </defs>
+          <ellipse cx="230" cy="160" rx="212" ry="146" fill="url(#heroGlow)"/>
+          <ellipse cx="230" cy="238" rx="168" ry="12" fill="#000" opacity="0.45" filter="url(#heroShadow)"/>
+          <rect x="96" y="34" width="268" height="176" rx="16" fill="#0d1016" stroke="#2b3444" stroke-width="1.5"/>
+          <rect x="108" y="46" width="244" height="152" rx="9" fill="url(#heroScreen)"/>
+          <path d="M120 88 L206 46 L236 46 L138 108 Z" fill="#ffffff" opacity="0.025"/>
+          <circle cx="230" cy="120" r="30" fill="none" stroke="#39e0b8" stroke-width="10" opacity="0.09"/>
+          <path d="M217.32 92.81 A30 30 0 1 0 242.68 92.81" fill="none" stroke="#39e0b8" stroke-width="2.4" stroke-linecap="round" opacity="0.92"/>
+          <path d="M230 92v29" stroke="#39e0b8" stroke-width="2.6" stroke-linecap="round" opacity="0.92"/>
+          <path d="M112 250h78l9-20 11 38 10-28 8 10h86" fill="none" stroke="#39e0b8" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.32"/>
+          <rect x="68" y="214" width="324" height="15" rx="7.5" fill="url(#heroBase)" stroke="#2b3444" stroke-width="1.5"/>
+          <rect x="199" y="214" width="62" height="5" rx="2.5" fill="#0d1016"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="lang-zh">核心特性</span><span class="lang-en">Core features</span></p>
+        <h2><span class="lang-zh">它到底做了什么</span><span class="lang-en">What it actually does</span></h2>
+        <p class="section-lead">
+          <span class="lang-zh">不是调暗，不是盖一层黑窗口，也不是屏保。面板断电，机器照常算。</span>
+          <span class="lang-en">Not dimming. Not a black overlay. Not a screensaver. The panel is powered down while the machine keeps computing.</span>
+        </p>
+      </div>
+      <div class="cards features-grid">
+        <article class="card feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="12" rx="2"/>
+              <path d="M8 20h8M12 16v4"/>
+            </svg>
+          </div>
+          <h3><span class="lang-zh">内屏真断电</span><span class="lang-en">Real panel power-off</span></h3>
+          <p>
+            <span class="lang-zh">面板进入 D3，背光真正熄灭。判据是 <code>GUID_CONSOLE_DISPLAY_STATE</code> 电源通知，而不是猜。</span>
+            <span class="lang-en">The panel drops to D3 and the backlight actually goes out. Success is a <code>GUID_CONSOLE_DISPLAY_STATE</code> notification, not a guess.</span>
+          </p>
+        </article>
+        <article class="card feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2.5 12h4l2.2-5.5 3.4 11 2.3-6.5 1.6 3h5.5"/>
+            </svg>
+          </div>
+          <h3><span class="lang-zh">系统全程全速</span><span class="lang-en">Machine at full speed</span></h3>
+          <p>
+            <span class="lang-zh">会话期间同时持有 <code>ES_SYSTEM_REQUIRED</code> 与 <code>PowerRequestSystemRequired</code>：不睡眠、不进现代待机、不冻结。</span>
+            <span class="lang-en">For the whole session it holds both <code>ES_SYSTEM_REQUIRED</code> and <code>PowerRequestSystemRequired</code>: no sleep, no Modern Standby, no freeze.</span>
+          </p>
+        </article>
+        <article class="card feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.2"/>
+              <path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.2 5.2l2.1 2.1M16.7 16.7l2.1 2.1M18.8 5.2l-2.1 2.1M7.3 16.7l-2.1 2.1"/>
+            </svg>
+          </div>
+          <h3><span class="lang-zh">一次点亮</span><span class="lang-en">One-shot wake</span></h3>
+          <p>
+            <span class="lang-zh">任意键或动鼠标结束会话，面板一次亮起（实测 0.2 秒）。没有“亮一秒又黑”，也不用按十次。</span>
+            <span class="lang-en">Any key or mouse movement ends the session and lights the panel once (0.2 s measured). No “bright for a second, then black again”, no pressing ten times.</span>
+          </p>
+        </article>
+        <article class="card feature">
+          <div class="feature-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l7 4v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V7z"/>
+              <path d="M9 12.2l2.1 2.1 4-4.2"/>
+            </svg>
+          </div>
+          <h3><span class="lang-zh">失败也诚实</span><span class="lang-en">Honest failure</span></h3>
+          <p>
+            <span class="lang-zh">有程序占着显示器时，15 秒后如实报错、指出疑似进程，并把电源计划恢复原样。</span>
+            <span class="lang-en">If something holds the display open, it fails after 15 s with a real reason, names likely culprits, and restores your power plan.</span>
+          </p>
+        </article>
+      </div>
+      <p class="strip">
+        <span class="lang-zh">普通用户运行，无服务、无驱动、不写注册表；单文件约 94 MB，不需要安装 .NET。</span>
+        <span class="lang-en">Runs as a normal user: no service, no driver, no registry writes. One ~94 MB file, no .NET installation.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="screens">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="lang-zh">界面</span><span class="lang-en">Interface</span></p>
+        <h2><span class="lang-zh">真实截图</span><span class="lang-en">Real screenshots</span></h2>
+        <p class="section-lead">
+          <span class="lang-zh">深色界面、中英双语；截图里的状态都是实际跑出来的。</span>
+          <span class="lang-en">A dark UI in Chinese and English — every state in these shots came from a real run.</span>
+        </p>
+      </div>
+      <div class="shots">
+        <figure class="shot">
+          <img src="screenshots/main-zh.png" width="1252" height="1436" alt="Lidless 主界面，待机中 / Lidless main window in standby">
+          <figcaption>
+            <span class="lang-zh">主界面：待机中，可查看上次会话与熄屏设置。</span>
+            <span class="lang-en">Main window: standby, with the last session and panel-off settings.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/main-en.png" width="1252" height="1436" alt="Lidless 英文界面 / Lidless English interface">
+          <figcaption>
+            <span class="lang-zh">英文界面，与中文版完全对等。</span>
+            <span class="lang-en">The English UI, fully at parity with Chinese.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot">
+          <img src="screenshots/countdown-zh.png" width="1252" height="1436" alt="Lidless 熄屏倒计时界面 / Lidless countdown screen">
+          <figcaption>
+            <span class="lang-zh">开始前的 5 秒倒计时，任意键或点击即可取消。</span>
+            <span class="lang-en">The 5-second countdown; any key or a click cancels it.</span>
+          </figcaption>
+        </figure>
+        <figure class="shot shot--overlay">
+          <div class="shot-media">
+            <img src="screenshots/overlay-zh.png" width="2560" height="1600" alt="Lidless 防误触提示屏 / Lidless anti-mistouch hint screen">
+          </div>
+          <figcaption>
+            <span class="lang-zh">防误触提示屏：按下 Ctrl+F9+F10 才结束会话。</span>
+            <span class="lang-en">Anti-mistouch hint screen: only Ctrl+F9+F10 ends the session.</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="lang-zh">技术原理</span><span class="lang-en">How it works</span></p>
+        <h2><span class="lang-zh">为什么不用 SC_MONITORPOWER</span><span class="lang-en">Why not SC_MONITORPOWER</span></h2>
+        <p class="section-lead">
+          <span class="lang-zh">最直觉的实现就是广播一次 <code>SC_MONITORPOWER</code>，几乎所有关屏工具都这么做。在这台靶机上，它正是翻车的那条路。</span>
+          <span class="lang-en">The obvious implementation is to broadcast <code>SC_MONITORPOWER</code> — what nearly every monitor-off tool does. On the target machine, that is exactly the route that failed.</span>
+        </p>
+      </div>
+      <div class="why-grid">
+        <div class="card why-card">
+          <h3><span class="lang-zh">直觉路线的实测结果</span><span class="lang-en">What the obvious route measured</span></h3>
+          <ul class="measure-list">
+            <li>
+              <p class="measure-label"><span class="lang-zh">广播 SC_MONITORPOWER</span><span class="lang-en">Broadcast SC_MONITORPOWER</span></p>
+              <p class="measure-value">
+                <span class="lang-zh">调用卡住 <b>79 秒 / 171 秒 / 468 秒</b>，期间整机无响应。</span>
+                <span class="lang-en">The call blocked for <b>79 s / 171 s / 468 s</b>; the whole desktop was unresponsive.</span>
+              </p>
+            </li>
+            <li>
+              <p class="measure-label"><span class="lang-zh">定向 SC_MONITORPOWER</span><span class="lang-en">Targeted SC_MONITORPOWER</span></p>
+              <p class="measure-value">
+                <span class="lang-zh">面板 0.44 秒变黑，紧接着整机冻结 <b>305 秒</b>；另一次冻结 <b>81 分钟</b>，按键才结束。</span>
+                <span class="lang-en">The panel went dark in 0.44 s, then the machine froze for <b>305 s</b>; once for <b>81 minutes</b>, ended only by a key press.</span>
+              </p>
+            </li>
+            <li>
+              <p class="measure-label"><span class="lang-zh">再发 -1 尝试唤醒</span><span class="lang-en">Sending -1 to wake it</span></p>
+              <p class="measure-value">
+                <span class="lang-zh">蓝屏 <b>0x00000116</b>（VIDEO_TDR_FAILURE），<b>TdrDelay = 10 秒</b>。</span>
+                <span class="lang-en">Blue screen <b>0x00000116</b> (VIDEO_TDR_FAILURE), <b>TdrDelay = 10 s</b>.</span>
+              </p>
+            </li>
+          </ul>
+          <p class="fine">
+            <span class="lang-zh">事件日志里是成对的 Kernel-Power 506/507，原因文本明写 SC_MONITORPOWER：每个顶层窗口各处理一次广播，每次都触发一次现代待机进入尝试。</span>
+            <span class="lang-en">The event log fills with paired Kernel-Power 506/507 entries whose reason text is literally SC_MONITORPOWER: every top-level window handles the broadcast, and every handling attempt triggers a Modern Standby entry.</span>
+          </p>
+        </div>
+        <div class="card why-card">
+          <h3><span class="lang-zh">Lidless 的做法</span><span class="lang-en">What Lidless does instead</span></h3>
+          <ol class="steps">
+            <li>
+              <span class="lang-zh">读取当前的“关闭屏幕”超时（交流 / 电池）并备份，临时改成 2 秒。</span>
+              <span class="lang-en">Read the current “turn off display” timeout (AC / DC), back it up, and temporarily set it to 2 seconds.</span>
+            </li>
+            <li>
+              <span class="lang-zh">会话全程同时持有 <code>ES_SYSTEM_REQUIRED</code> 与 <code>PowerRequestSystemRequired</code>。</span>
+              <span class="lang-en">Hold <code>ES_SYSTEM_REQUIRED</code> and <code>PowerRequestSystemRequired</code> for the whole session.</span>
+            </li>
+            <li>
+              <span class="lang-zh">等 <code>GUID_CONSOLE_DISPLAY_STATE</code> 通知确认面板已关闭，而不是用 <code>Thread.Sleep</code> 猜。</span>
+              <span class="lang-en">Wait for the <code>GUID_CONSOLE_DISPLAY_STATE</code> notification that says the panel is off — instead of guessing with <code>Thread.Sleep</code>.</span>
+            </li>
+            <li>
+              <span class="lang-zh">唤醒时释放请求、恢复超时、删除备份。</span>
+              <span class="lang-en">On wake: release the requests, restore the timeout, delete the backup.</span>
+            </li>
+          </ol>
+          <p class="fine">
+            <span class="lang-zh">面板断电发生在显示栈里（内屏进 D3），并不要求整机进入连接待机。日志里只有一条 506 Idle Timeout 和一条 507，中间没有冻结。</span>
+            <span class="lang-en">The panel power-down happens in the display stack (the internal panel goes to D3) and does not require Connected Standby. The log shows one 506 Idle Timeout and one 507, with no freeze in between.</span>
+          </p>
+        </div>
+      </div>
+      <p class="conclusion">
+        <span class="lang-zh">结论：命令式关屏要么冻结整机，要么打崩显示驱动。Lidless 让系统按自己的超时关屏，同时按住它别睡。</span>
+        <span class="lang-en">Conclusion: command-style panel-off either freezes the machine or crashes the display driver. Lidless lets the OS turn the panel off on its own timeout, and keeps the machine from sleeping through it.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="data">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="lang-zh">实测数据</span><span class="lang-en">Measurements</span></p>
+        <h2><span class="lang-zh">靶机上的数字</span><span class="lang-en">Numbers from the target machine</span></h2>
+        <p class="section-lead">
+          <span class="lang-zh">Windows 11 26200 · 现代待机（S0）开启 · RTX 5070 Ti 直连 2560×1600 内屏。</span>
+          <span class="lang-en">Windows 11 26200 · Modern Standby (S0) enabled · RTX 5070 Ti driving the 2560×1600 internal panel.</span>
+        </p>
+      </div>
+      <div class="stats">
+        <div class="stat">
+          <p class="stat-value"><span class="lang-zh">2.5–3.4 秒</span><span class="lang-en">2.5–3.4 s</span></p>
+          <p class="stat-label"><span class="lang-zh">背光熄灭</span><span class="lang-en">Panel off</span></p>
+          <p class="stat-note"><span class="lang-zh">跳过倒计时路径；倒计时路径 2.9–3.7 秒。</span><span class="lang-en">Skip-countdown path; countdown path 2.9–3.7 s.</span></p>
+        </div>
+        <div class="stat">
+          <p class="stat-value"><span class="lang-zh">0.2 秒</span><span class="lang-en">0.2 s</span></p>
+          <p class="stat-label"><span class="lang-zh">任意键唤醒</span><span class="lang-en">Wake by any key</span></p>
+          <p class="stat-note"><span class="lang-zh">一次点亮，不再回黑（30+ 次会话）。</span><span class="lang-en">Lights once, no re-darkening (30+ sessions).</span></p>
+        </div>
+        <div class="stat">
+          <p class="stat-value"><span class="lang-zh">10 分 12 秒</span><span class="lang-en">10 min 12 s</span></p>
+          <p class="stat-label"><span class="lang-zh">连续负载浸泡</span><span class="lang-en">Workload soak</span></p>
+          <p class="stat-note"><span class="lang-zh">551 行负载记录，最大间隔 1251 ms。</span><span class="lang-en">551 workload lines, max gap 1251 ms.</span></p>
+        </div>
+        <div class="stat">
+          <p class="stat-value"><span class="lang-zh">16 分 7 秒</span><span class="lang-en">16 min 7 s</span></p>
+          <p class="stat-label"><span class="lang-zh">第二次浸泡</span><span class="lang-en">Second soak</span></p>
+          <p class="stat-note"><span class="lang-zh">1134 行，最大间隔 5016 ms（Test-Connection 偶发）。</span><span class="lang-en">1134 lines, max gap 5016 ms (a Test-Connection hiccup).</span></p>
+        </div>
+        <div class="stat">
+          <p class="stat-value">30 / 30</p>
+          <p class="stat-label"><span class="lang-zh">单元测试</span><span class="lang-en">Unit tests</span></p>
+          <p class="stat-note"><span class="lang-zh">xUnit，<code>dotnet test</code> 全部通过。</span><span class="lang-en">xUnit via <code>dotnet test</code>, all passing.</span></p>
+        </div>
+        <div class="stat">
+          <p class="stat-value"><span class="lang-zh">15 秒</span><span class="lang-en">15 s</span></p>
+          <p class="stat-label"><span class="lang-zh">失败路径</span><span class="lang-en">Failure path</span></p>
+          <p class="stat-note"><span class="lang-zh">显示器被占用时如实报错并恢复设置。</span><span class="lang-en">Reports the failure and restores settings when the display is held open.</span></p>
+        </div>
+      </div>
+      <p class="fine">
+        <span class="lang-zh">浸泡期间 1 秒自检日志无空洞；内核日志只有 1 条 506 Idle Timeout 与 1 条 507 Input，没有进入连接待机，也没有 SC_MONITORPOWER 原因。</span>
+        <span class="lang-en">During the soaks the 1-second self-check log had no gaps; the kernel log held one 506 Idle Timeout and one 507 Input — no Connected Standby entry, no SC_MONITORPOWER reason.</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="section" id="limits">
+    <div class="wrap">
+      <div class="section-head">
+        <p class="eyebrow"><span class="lang-zh">边界</span><span class="lang-en">Limits</span></p>
+        <h2><span class="lang-zh">诚实的限制</span><span class="lang-en">Honest limits</span></h2>
+        <p class="section-lead">
+          <span class="lang-zh">这些不是免责声明，是实测下来真实存在的边界。</span>
+          <span class="lang-en">These are not disclaimers; they are boundaries measured on real hardware.</span>
+        </p>
+      </div>
+      <div class="limits">
+        <div class="limit">
+          <h3><span class="lang-zh">依赖系统的关屏路径</span><span class="lang-en">It depends on the OS display-off path</span></h3>
+          <p>
+            <span class="lang-zh">任何持有 <code>ES_DISPLAY_REQUIRED</code> 的程序（手机投屏、视频播放器、演示模式、远程桌面）都会让内屏无法熄灭。Lidless 不绕过它：15 秒后报错、恢复设置、指出疑似进程。</span>
+            <span class="lang-en">Any program holding <code>ES_DISPLAY_REQUIRED</code> (phone mirroring, video players, presentation mode, remote desktop) prevents the panel from going dark. Lidless does not override it: it fails after 15 s, restores your settings and names likely culprits.</span>
+          </p>
+        </div>
+        <div class="limit">
+          <h3><span class="lang-zh">熄屏不是瞬时的</span><span class="lang-en">Panel-off is not instant</span></h3>
+          <p>
+            <span class="lang-zh">从倒计时结束到面板断电约 2–4 秒。命令式的“立刻关屏”确实存在，但它正是让这台机器冻结的东西，所以不用。</span>
+            <span class="lang-en">Expect 2–4 seconds from the countdown ending to the panel going dark. An immediate command-style switch exists, and it is exactly what freezes this machine, so it is not used.</span>
+          </p>
+        </div>
+        <div class="limit">
+          <h3><span class="lang-zh">只在一台机器上实测</span><span class="lang-en">Verified on one machine</span></h3>
+          <p>
+            <span class="lang-zh">Windows 11 26200、现代待机、RTX 5070 Ti 直连内屏。macOS 与 Linux 有实现但未真机验证；S3 机器机制上应更安全，但没有实测数据。</span>
+            <span class="lang-en">Windows 11 26200, Modern Standby, RTX 5070 Ti driving the internal panel. macOS and Linux builds exist but are untested on real hardware; S3 machines should be safer by mechanism, but there is no measurement yet.</span>
+          </p>
+        </div>
+        <div class="limit">
+          <h3><span class="lang-zh">不做安全防护</span><span class="lang-en">No security layer</span></h3>
+          <p>
+            <span class="lang-zh">从不锁屏，唤醒不需要密码；外接显示器不会被关闭。离开座位请自己锁屏。</span>
+            <span class="lang-en">It never locks the screen and waking needs no password; external monitors are not switched off. Lock the machine yourself when you walk away.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top">
+        <svg class="logo-mark" viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" focusable="false">
+          <rect x="5" y="6" width="22" height="15" rx="2.5" fill="none" stroke="#39e0b8" stroke-width="1.8"/>
+          <path d="M3 25h26" stroke="#39e0b8" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M16 9.2v4.1" stroke="#39e0b8" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M14.48 10.24a3.6 3.6 0 1 0 3.04 0" fill="none" stroke="#39e0b8" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-name">Lidless</span>
+      </a>
+      <p class="footer-tagline">
+        <span class="lang-zh">让笔记本在屏幕真正黑掉的情况下，通宵把任务跑完。</span>
+        <span class="lang-en">Run a long job overnight on a laptop with the screen actually dark.</span>
+      </p>
+    </div>
+    <nav class="footer-nav" aria-label="Project links / 项目链接">
+      <h3><span class="lang-zh">项目</span><span class="lang-en">Project</span></h3>
+      <ul>
+        <li><a href="https://github.com/Yang-YTY123/screen-off-keep-awake/releases" target="_blank" rel="noopener noreferrer"><span class="lang-zh">发布版</span><span class="lang-en">Releases</span></a></li>
+        <li><a href="https://github.com/Yang-YTY123/screen-off-keep-awake" target="_blank" rel="noopener noreferrer"><span class="lang-zh">GitHub 仓库</span><span class="lang-en">GitHub repo</span></a></li>
+        <li><a href="sitemap.xml"><span class="lang-zh">站点地图</span><span class="lang-en">Sitemap</span></a></li>
+      </ul>
+    </nav>
+    <nav class="footer-nav" aria-label="Sections / 页面章节">
+      <h3><span class="lang-zh">本页</span><span class="lang-en">This page</span></h3>
+      <ul>
+        <li><a href="#features"><span class="lang-zh">特性</span><span class="lang-en">Features</span></a></li>
+        <li><a href="#screens"><span class="lang-zh">截图</span><span class="lang-en">Screenshots</span></a></li>
+        <li><a href="#how"><span class="lang-zh">原理</span><span class="lang-en">How it works</span></a></li>
+        <li><a href="#data"><span class="lang-zh">实测</span><span class="lang-en">Measurements</span></a></li>
+        <li><a href="#limits"><span class="lang-zh">限制</span><span class="lang-en">Limits</span></a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>© 2026 Lidless · MIT License</p>
+    <p class="disclaimer">
+      <span class="lang-zh">个人项目，不承诺响应时间。</span>
+      <span class="lang-en">A personal project — no response-time promise.</span>
+    </p>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    'use strict';
+    var KEY = 'lidless-lang';
+    var root = document.documentElement;
+    var btn = document.getElementById('lang-toggle');
+    var descEl = document.querySelector('meta[name="description"]');
+    var ogTitleEl = document.querySelector('meta[property="og:title"]');
+    var ogDescEl = document.querySelector('meta[property="og:description"]');
+    var ogLocaleEl = document.querySelector('meta[property="og:locale"]');
+    var twTitleEl = document.querySelector('meta[name="twitter:title"]');
+    var twDescEl = document.querySelector('meta[name="twitter:description"]');
+
+    var META = {
+      zh: {
+        title: 'Lidless · 内屏熄屏工具 — 真正关掉笔记本背光，机器继续全速跑',
+        desc: 'Lidless 让笔记本内屏真正断电熄灭（连背光一起灭），同时保持系统全速运行：不睡眠、不进现代待机、不冻结，按任意键一次点亮，永不锁屏。Windows 10/11 x64 开源小工具，MIT 许可。',
+        ogTitle: 'Lidless · 内屏熄屏工具 — 真正关掉笔记本背光',
+        ogDesc: '把笔记本内屏真正关掉，机器继续全速跑：不睡眠、不进现代待机、不冻结，一次点亮，永不锁屏。',
+        locale: 'zh_CN',
+        action: 'Switch to English'
+      },
+      en: {
+        title: 'Lidless — Real laptop panel power-off, machine keeps running',
+        desc: 'Lidless turns the laptop panel truly off — backlight and all — while the machine keeps running at full speed: no sleep, no Modern Standby, no freeze. Any key wakes it in one shot, and it never locks the screen. Open-source Windows utility, MIT.',
+        ogTitle: 'Lidless — Real laptop panel power-off',
+        ogDesc: 'Turn the laptop panel truly off and keep the machine running: no sleep, no Modern Standby, no freeze, one-shot wake, no lock screen.',
+        locale: 'en_US',
+        action: '切换到中文'
+      }
+    };
+
+    function current() {
+      return root.getAttribute('data-lang') === 'en' ? 'en' : 'zh';
+    }
+
+    function setMeta(el, attr, value) {
+      if (el) { el.setAttribute(attr, value); }
+    }
+
+    function apply(lang, persist) {
+      var m = META[lang];
+      root.setAttribute('data-lang', lang);
+      root.lang = (lang === 'zh') ? 'zh-CN' : 'en';
+      document.title = m.title;
+      setMeta(descEl, 'content', m.desc);
+      setMeta(ogTitleEl, 'content', m.ogTitle);
+      setMeta(ogDescEl, 'content', m.ogDesc);
+      setMeta(twTitleEl, 'content', m.ogTitle);
+      setMeta(twDescEl, 'content', m.ogDesc);
+      setMeta(ogLocaleEl, 'content', m.locale);
+      if (btn) {
+        btn.setAttribute('aria-label', m.action);
+        btn.setAttribute('title', m.action);
+      }
+      if (persist) {
+        try { localStorage.setItem(KEY, lang); } catch (e) {}
+        try {
+          var url = new URL(window.location.href);
+          url.searchParams.set('lang', lang);
+          window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+        } catch (e) {}
+      }
+    }
+
+    apply(current(), false);
+
+    if (btn) {
+      btn.addEventListener('click', function () {
+        apply(current() === 'zh' ? 'en' : 'zh', true);
+      });
+    }
+  })();
+</script>
+</body>
+</html>
