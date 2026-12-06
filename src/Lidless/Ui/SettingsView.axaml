@@ -1,0 +1,47 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Lidless.Core.Localization"
+             x:Class="Lidless.Ui.SettingsView">
+
+    <Border Classes="card" Background="#0AFFFFFF">
+        <StackPanel Spacing="14">
+
+            <TextBlock Text="{loc:Tr Set.Title}" Classes="section" />
+
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+                <CheckBox x:Name="CountdownToggle" Grid.Row="0" Grid.Column="0"
+                          Content="{loc:Tr Set.CountdownLabel}" VerticalAlignment="Center" />
+                <NumericUpDown x:Name="CountdownSeconds" Grid.Row="0" Grid.Column="1"
+                               Minimum="1" Maximum="600" Increment="1" FormatString="0"
+                               Width="130" Margin="12,0,0,0" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="0" Grid.Column="2" Text="{loc:Tr Set.Seconds}" VerticalAlignment="Center" Margin="6,0,0,0" />
+                <TextBlock x:Name="CountdownHintText" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4"
+                           Classes="hint" />
+            </Grid>
+
+            <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                <CheckBox x:Name="MistouchToggle" Grid.Row="0" Grid.Column="0"
+                          Content="{loc:Tr Set.AntiMistouchLabel}" VerticalAlignment="Center" />
+                <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal" Spacing="8"
+                            HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Button x:Name="HotkeyButton" Classes="ghost" Padding="12,6" FontWeight="Bold" />
+                    <Button x:Name="EditHotkeyButton" Classes="ghost" Padding="10,6" Content="{loc:Tr Set.RecordHotkey}" />
+                </StackPanel>
+                <TextBlock x:Name="MistouchHintText" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                           Classes="hint" />
+                <TextBlock x:Name="ConflictText" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                           Classes="warn" IsVisible="False" />
+            </Grid>
+
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
+                    <TextBlock Text="{loc:Tr Set.ShutdownLabel}" />
+                    <TextBlock x:Name="ShutdownHintText" Classes="hint" />
+                </StackPanel>
+                <ComboBox x:Name="ShutdownCombo" Grid.Row="0" Grid.Column="1"
+                          MinWidth="150" VerticalAlignment="Center" />
+            </Grid>
+
+        </StackPanel>
+    </Border>
+</UserControl>

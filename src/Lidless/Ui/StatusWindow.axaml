@@ -1,0 +1,22 @@
+<Window xmlns="https://github.com/avaloniaui" 
+        Icon="/Assets/lidless.ico"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Lidless.Core.Localization"
+        x:Class="Lidless.Ui.StatusWindow"
+        Title="{loc:Tr Status.Title}"
+        Width="460" Height="250"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="#FF0F1117">
+
+    <StackPanel Margin="24" Spacing="14">
+        <TextBlock Text="{loc:Tr Status.Section}" Classes="title" />
+        <TextBlock x:Name="SummaryText" FontSize="17" TextWrapping="Wrap" />
+        <TextBlock x:Name="DetailText" Classes="hint" />
+        <TextBlock x:Name="StateText" Classes="warn" />
+        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="CloseButton" Content="{loc:Tr Status.Close}" Classes="ghost" />
+            <Button x:Name="EndButton" Content="{loc:Tr Status.End}" Classes="primary" />
+        </StackPanel>
+    </StackPanel>
+</Window>

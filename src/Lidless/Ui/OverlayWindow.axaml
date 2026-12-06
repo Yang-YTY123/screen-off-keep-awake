@@ -1,0 +1,25 @@
+<Window xmlns="https://github.com/avaloniaui" 
+        Icon="/Assets/lidless.ico"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:Lidless.Core.Localization"
+        x:Class="Lidless.Ui.OverlayWindow"
+        Title="{loc:Tr Overlay.Title}"
+        WindowState="FullScreen"
+        SystemDecorations="None"
+        CanResize="False"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Background="Black"
+        Cursor="None">
+
+    <Grid Background="Black">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="30" Margin="60">
+            <TextBlock Text="{loc:Tr Overlay.Title}" Foreground="White" FontSize="60" FontWeight="Bold"
+                       HorizontalAlignment="Center" />
+            <TextBlock x:Name="MessageText" Foreground="White" FontSize="52" FontWeight="Bold"
+                       TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
+            <TextBlock Text="{loc:Tr Overlay.AutoClose}" Foreground="#B3FFFFFF"
+                       FontSize="24" HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</Window>

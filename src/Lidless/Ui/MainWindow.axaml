@@ -1,0 +1,189 @@
+<Window xmlns="https://github.com/avaloniaui" 
+        Icon="/Assets/lidless.ico"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="using:Lidless.Ui"
+        xmlns:loc="using:Lidless.Core.Localization"
+        x:Class="Lidless.Ui.MainWindow"
+        Title="{loc:Tr Main.WindowTitle}"
+        Width="820" Height="920"
+        MinWidth="720" MinHeight="660"
+        Background="#FF0F1117">
+
+    <DockPanel>
+        <Border DockPanel.Dock="Top" Background="#FF151823" Padding="20,14">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2">
+                    <TextBlock Text="Lidless" Classes="title" />
+                    <TextBlock Text="{loc:Tr Main.Tagline}" Classes="hint" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Button Content="{Binding LanguageToggleText}" Classes="ghost" Padding="12,6"
+                            Click="OnToggleLanguage" ToolTip.Tip="{Binding LanguageToggleTip}" />
+                    <Border Classes="chip">
+                        <TextBlock Text="{Binding StateText}" FontWeight="SemiBold" />
+                    </Border>
+                    <TextBlock Text="{Binding NowText}" FontSize="14" VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Border DockPanel.Dock="Bottom" Background="#FF151823" Padding="20,10">
+            <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding PlatformDescription}" Classes="hint" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                    <Button Content="{loc:Tr Main.Log}" Classes="ghost" Padding="14,6" Click="OnOpenLog" />
+                    <Button Content="{loc:Tr Main.History}" Classes="ghost" Padding="14,6" Click="OnOpenHistory" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="20" Spacing="16">
+
+                <Border Classes="card" IsVisible="{Binding IsIdle}">
+                    <StackPanel Spacing="14">
+                        <TextBlock Text="{loc:Tr Main.Idle.Section}" Classes="section" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="{loc:Tr Main.Idle.Body}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button Content="{loc:Tr Main.Idle.Start}" Classes="primary" Click="OnStartClick" MinWidth="150" />
+                            <Button Content="{loc:Tr Main.Idle.Sessions}" Classes="ghost" Click="OnOpenHistory" />
+                        </StackPanel>
+
+                        <ui:SettingsView />
+
+                        <Border Classes="card" Background="#0DFFFFFF">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="{loc:Tr Main.LastSession.Section}" Classes="section" />
+                                    <Button Grid.Column="1" Content="{loc:Tr Main.LastSession.ViewAll}" Classes="ghost" Padding="10,4"
+                                            Click="OnOpenHistory" />
+                                </Grid>
+                                <StackPanel IsVisible="{Binding HasLastSession}" Spacing="4">
+                                    <TextBlock Text="{Binding LastSessionTitle}" FontSize="15" FontWeight="SemiBold" />
+                                    <TextBlock Text="{Binding LastSessionDetail}" Classes="hint" />
+                                </StackPanel>
+                                <TextBlock IsVisible="{Binding !HasLastSession}" Classes="hint"
+                                           Text="{loc:Tr Main.LastSession.Empty}" />
+                                <ItemsControl ItemsSource="{Binding RecentRows}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid ColumnDefinitions="*,Auto" Margin="0,3">
+                                                <TextBlock Text="{Binding Title}" FontSize="13" />
+                                                <TextBlock Grid.Column="1" Text="{Binding Subtitle}" Classes="hint" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Classes="card">
+                            <StackPanel Spacing="5">
+                                <TextBlock Text="{loc:Tr Main.About.Section}" Classes="section" />
+                                <TextBlock TextWrapping="Wrap"
+                                           Text="{loc:Tr Main.About.What}" />
+                                <TextBlock TextWrapping="Wrap"
+                                           Text="{loc:Tr Main.About.How}" />
+                                <TextBlock TextWrapping="Wrap"
+                                           Text="{loc:Tr Main.About.Principle}" />
+                                <TextBlock Classes="hint"
+                                           Text="{loc:Tr Main.About.Limits}" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding IsCountdown}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{loc:Tr Main.Countdown.Section}" Classes="section" />
+                        <TextBlock Text="{Binding CountdownSecondsNumber}" Classes="bigcount" />
+                        <TextBlock Text="{loc:Tr Main.Countdown.Unit}" HorizontalAlignment="Center" Classes="hint" />
+                        <TextBlock Text="{Binding CountdownHint}" TextWrapping="Wrap"
+                                   HorizontalAlignment="Center" TextAlignment="Center" />
+                        <Border Classes="chip" HorizontalAlignment="Center" IsVisible="{Binding IsHotkeyBigVisible}"
+                                Margin="0,6,0,0">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Tr Main.Countdown.AntiMistouchHint}" Classes="hint" HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding HotkeyText}" Classes="hotkey" />
+                            </StackPanel>
+                        </Border>
+                        <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Center" Margin="0,8,0,0">
+                            <Button Content="{loc:Tr Main.Countdown.Cancel}" Classes="ghost" Click="OnCancelClick" />
+                            <Button Content="{loc:Tr Main.Countdown.Skip}" Classes="primary" Click="OnSkipClick" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding IsOff}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="{loc:Tr Main.Off.Section}" Classes="section" />
+                        <TextBlock Text="{Binding OffElapsedText}" Classes="stopwatch" />
+                        <TextBlock Text="{Binding OffStartedText}" Classes="hint" HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding OffHint}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <Border Classes="chip" HorizontalAlignment="Center" IsVisible="{Binding IsHotkeyBigVisible}">
+                            <StackPanel Spacing="2">
+                                <TextBlock Text="{loc:Tr Main.Off.AntiMistouchHint}" Classes="hint" HorizontalAlignment="Center" />
+                                <TextBlock Text="{Binding HotkeyText}" Classes="hotkey" />
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="{Binding OffStatusLine}" Classes="warn" TextAlignment="Center" />
+                        <TextBlock Text="{Binding ShutdownPlanShort}" Classes="hint" HorizontalAlignment="Center" />
+                        <Button Content="{loc:Tr Main.Off.EndNow}" Classes="primary" Click="OnEndNowClick"
+                                HorizontalAlignment="Center" Margin="0,6,0,0" IsVisible="{Binding CanEndDirectly}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding IsEnded}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding EndedTitle}" Classes="title" />
+                        <TextBlock Text="{Binding EndedSummary}" FontSize="16" />
+                        <TextBlock Text="{Binding EndedDetail}" Classes="hint" />
+                        <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
+                            <Border Classes="stat" Margin="0,0,5,5">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Tr Main.Ended.Total}" Classes="hint" />
+                                    <TextBlock Text="{Binding TotalDurationText}" Classes="metric" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Classes="stat" Margin="5,0,5,5">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Tr Main.Ended.Count}" Classes="hint" />
+                                    <TextBlock Text="{Binding SessionCountText}" Classes="metric" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Classes="stat" Margin="5,0,0,5">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Tr Main.Ended.Longest}" Classes="hint" />
+                                    <TextBlock Text="{Binding LongestSessionText}" Classes="metric" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Row="1" Grid.ColumnSpan="3" Classes="stat" Margin="0,5,0,0">
+                                <StackPanel Spacing="2">
+                                    <TextBlock Text="{loc:Tr Main.Ended.Reasons}" Classes="hint" />
+                                    <TextBlock Text="{Binding ReasonSummaryText}" Classes="metric" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <TextBlock Text="{Binding LastUnexpectedMessage}" Classes="warn" IsVisible="{Binding HasUnexpected}" />
+                        <StackPanel Orientation="Horizontal" Spacing="12">
+                            <Button Content="{loc:Tr Main.Ended.Again}" Classes="primary" Click="OnStartAgainClick" />
+                            <Button Content="{loc:Tr Main.Idle.Sessions}" Classes="ghost" Click="OnOpenHistory" />
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <Border Classes="card" IsVisible="{Binding HasPlatformIssue}" Background="#33FF9800">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{loc:Tr Main.PlatformIssue.Section}" FontWeight="Bold" Foreground="#FFFFB74D" />
+                        <TextBlock Text="{Binding PlatformDiagnostics}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="{Binding VersionText}" Classes="hint" HorizontalAlignment="Center" />
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

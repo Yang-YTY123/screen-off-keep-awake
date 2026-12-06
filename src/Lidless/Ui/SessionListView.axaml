@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Lidless.Core.Localization"
+             x:Class="Lidless.Ui.SessionListView">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="16">
+        <TextBlock Grid.Row="0" Text="{loc:Tr Hist.Title}" Classes="section" />
+        <TextBlock Grid.Row="1" Classes="hint" Margin="0,4,0,12"
+                   Text="{loc:Tr Hist.Hint}" />
+        <ListBox Grid.Row="2" ItemsSource="{Binding HistoryRows}" Background="Transparent">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <StackPanel Margin="0,3" Spacing="2">
+                        <TextBlock Text="{Binding Title}" FontSize="14" />
+                        <TextBlock Text="{Binding Subtitle}" Classes="hint" />
+                    </StackPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+    </Grid>
+</UserControl>

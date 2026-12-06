@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:Lidless.Core.Localization"
+             x:Class="Lidless.Ui.LogView">
+
+    <Grid RowDefinitions="Auto,Auto,*" Margin="16">
+        <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+            <TextBlock Text="{loc:Tr LogWin.Section}" Classes="section" VerticalAlignment="Center" />
+            <ComboBox x:Name="FileCombo" Grid.Column="1" MinWidth="260" VerticalAlignment="Center">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding Label}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button x:Name="RefreshButton" Grid.Column="2" Content="{loc:Tr LogWin.Refresh}" Classes="ghost" Padding="12,6" />
+            <Button x:Name="OpenFolderButton" Grid.Column="3" Content="{loc:Tr LogWin.OpenFolder}" Classes="ghost" Padding="12,6" />
+        </Grid>
+
+        <TextBlock x:Name="PathText" Grid.Row="1" Classes="hint" Margin="0,6,0,8" />
+
+        <Border Grid.Row="2" Background="#FF12151D" CornerRadius="8" Padding="2">
+            <TextBox x:Name="PreviewBox" IsReadOnly="True" AcceptsReturn="True"
+                     TextWrapping="NoWrap" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12.5"
+                     ScrollViewer.VerticalScrollBarVisibility="Auto"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     Background="Transparent" BorderThickness="0" />
+        </Border>
+    </Grid>
+</UserControl>
