@@ -42,7 +42,6 @@ public sealed partial class SessionController : IAsyncDisposable
     private const int TickMilliseconds = 250;
     private static readonly TimeSpan RawInputDebounce = TimeSpan.FromMilliseconds(300);
     private static readonly TimeSpan OverlayDuration = TimeSpan.FromSeconds(10);
-    private static readonly TimeSpan MisfireCooldown = TimeSpan.FromSeconds(30);
     private static readonly TimeSpan FreezeThreshold = TimeSpan.FromSeconds(5);
 
     private readonly AppLog _log;
@@ -60,10 +59,12 @@ public sealed partial class SessionController : IAsyncDisposable
     private DateTimeOffset _offStartedAt;
     private DateTimeOffset _countdownEndsAt;
     private DateTimeOffset _overlayEndsAt;
-    private DateTimeOffset _cooldownUntil;
     private DateTimeOffset _lastTickAt;
     private DateTimeOffset _lastRawInputAt = DateTimeOffset.MinValue;
     private bool _overlayActive;
+    private bool _overlayClosing;
+    private bool _pendingOverlay;
+    private bool _lockedInputLogged;
     private bool _freezeReported;
     private bool _livenessProbeStarted;
     private bool _shutdownInProgress;
@@ -91,6 +92,7 @@ public sealed partial class SessionController : IAsyncDisposable
         _clock = clock ?? SystemClock.Instance;
         _ui = SynchronizationContext.Current;
         _timer = new System.Threading.Timer(_ => OnTick(), null, Timeout.Infinite, Timeout.Infinite);
+        _platform.SessionLock.LockStateChanged += OnSessionLockChanged;
     }
 
     public Settings Settings { get; }
@@ -160,6 +162,7 @@ public sealed partial class SessionController : IAsyncDisposable
         // AppBootstrap 在 Avalonia 启动前构造，此时没有 UI 上下文；由 UI 线程首次调用时补捕获。
         _ui ??= SynchronizationContext.Current;
         lock (_gate) _lastTickAt = _clock.Now;
+        _platform.SessionLock.EnsureStarted();
         _timer.Change(TickMilliseconds, TickMilliseconds);
     }
 
@@ -261,6 +264,15 @@ public sealed partial class SessionController : IAsyncDisposable
     {
         var now = _clock.Now;
         SessionRecord? current;
+
+        // 锁屏期间：系统切到安全桌面，任何窗口都无法显示在锁屏之上。
+        // 此时点亮面板只会出现"锁屏被照亮 10 秒却看不到提示"的怪象，所以直接保持熄屏。
+        if (_platform.SessionLock.IsLocked)
+        {
+            LogLockedInputOnce();
+            return;
+        }
+
         lock (_gate)
         {
             if (_state == SessionState.Countdown)
@@ -275,18 +287,17 @@ public sealed partial class SessionController : IAsyncDisposable
                 _lastRawInputAt = now;
                 if (Settings.AntiMistouchEnabled)
                 {
-                    // 防误触：误触只点亮提示界面；提示显示中 / 冷却期内不再重复点亮。
+                    // 提示界面正在显示：屏幕本来就亮着，不需要重复点亮。
+                    // 提示界面刚结束、正在重新熄灭：记一笔，等熄灭完成后再显示，
+                    // 否则会在"熄灭中"再次点亮，出现屏幕闪烁。
                     if (_overlayActive)
                     {
                         current = null;
                     }
-                    else if (now < _cooldownUntil)
+                    else if (_overlayClosing)
                     {
-                        var remain = (int)Math.Ceiling((_cooldownUntil - now).TotalSeconds);
+                        _pendingOverlay = true;
                         current = null;
-                        _log.Write(EventKind.InputIgnored,
-                            Loc.F("Sess.OverlayCooldownInput", (int)MisfireCooldown.TotalSeconds, remain));
-                        return;
                     }
                 }
             }
@@ -313,6 +324,12 @@ public sealed partial class SessionController : IAsyncDisposable
     public void NotifyHotkeyMatched()
     {
         if (State != SessionState.Off) return;
+        if (_platform.SessionLock.IsLocked)
+        {
+            LogLockedInputOnce();
+            return;
+        }
+
         _log.Write(EventKind.Info, Loc.F("Sess.HotkeyMatched", Settings.Hotkey.DisplayText));
         _ = EndSessionAsync(SessionReason.Normal, Loc.Get("Sess.Actor.Hotkey"));
     }
@@ -383,7 +400,8 @@ public sealed partial class SessionController : IAsyncDisposable
                 planned = record?.ShutdownPlannedFor;
                 _overlayActive = false;
                 _overlayEndsAt = default;
-                _cooldownUntil = default;
+                _overlayClosing = false;
+                _pendingOverlay = false;
             }
 
             await SafeTurnOnAsync(actor);
@@ -419,6 +437,36 @@ public sealed partial class SessionController : IAsyncDisposable
     }
 
     public SessionRecord? LastSession => OrderedRecent().FirstOrDefault();
+
+    /// <summary>「已结束」统计页 →「待机中」。只允许从 Ended 回到 Idle，不影响已有历史记录。</summary>
+    public void ReturnToIdle()
+    {
+        bool changed;
+        lock (_gate)
+        {
+            changed = _state == SessionState.Ended;
+            if (changed)
+            {
+                _state = SessionState.Idle;
+                _current = null;
+            }
+        }
+
+        if (!changed) return;
+        _log.Write(EventKind.Info, Loc.Get("Sess.ReturnedToIdle"));
+        RaiseState();
+        RaiseTick();
+    }
+
+    /// <summary>
+    /// 本次启动后是否还需要展示「防误触」5 秒警告。
+    /// 防误触默认开启，所以警告不能再绑定在"首次打开开关"上，改为"第一次开始熄屏前"。
+    /// </summary>
+    public bool NeedsAntiMistouchWarning => Settings.AntiMistouchEnabled && !Settings.AntiMistouchWarningShown;
+
+    /// <summary>记录警告已展示（配合 NeedsAntiMistouchWarning 使用）。</summary>
+    public void MarkAntiMistouchWarningShown() =>
+        UpdateSettings(s => s.AntiMistouchWarningShown = true);
 
     public IReadOnlyList<SessionRecord> RecentSessions => OrderedRecent();
 
@@ -521,7 +569,9 @@ public sealed partial class SessionController : IAsyncDisposable
                 _countdownEndsAt = default;
                 _lastTickAt = now;
                 _overlayActive = false;
-                _cooldownUntil = default;
+                _overlayEndsAt = default;
+                _overlayClosing = false;
+                _pendingOverlay = false;
                 _freezeReported = false;
                 _livenessProbeStarted = false;
                 _shutdownInProgress = false;
@@ -702,9 +752,12 @@ public sealed partial class SessionController : IAsyncDisposable
 
     private async Task ShowOverlayAsync()
     {
+        // 锁屏期间提示界面不可能显示在锁屏之上，点亮面板只会让锁屏莫名亮 10 秒。
+        if (_platform.SessionLock.IsLocked) return;
+
         lock (_gate)
         {
-            if (_state != SessionState.Off || _overlayActive) return;
+            if (_state != SessionState.Off || _overlayActive || _overlayClosing) return;
             _overlayActive = true;
             _overlayEndsAt = _clock.Now.Add(OverlayDuration);
         }
@@ -721,6 +774,7 @@ public sealed partial class SessionController : IAsyncDisposable
 
     private async Task HideOverlayAsync()
     {
+        var reShow = false;
         await _transition.WaitAsync();
         try
         {
@@ -730,7 +784,7 @@ public sealed partial class SessionController : IAsyncDisposable
                 if (!_overlayActive) return;
                 _overlayActive = false;
                 _overlayEndsAt = default;
-                _cooldownUntil = _clock.Now.Add(MisfireCooldown);
+                _overlayClosing = true;
                 stillOff = _state == SessionState.Off;
             }
 
@@ -750,13 +804,59 @@ public sealed partial class SessionController : IAsyncDisposable
                 }
             }
 
-            _log.Write(EventKind.OverlayClosed, Loc.F("Sess.OverlayClosedCooldown", (int)MisfireCooldown.TotalSeconds));
+            lock (_gate)
+            {
+                _overlayClosing = false;
+                // 熄灭过程中用户又操作了：等这次熄灭完成后立刻再显示提示界面，
+                // 避免"屏幕亮着却什么都不显示"。
+                _pendingOverlay &= _state == SessionState.Off && Settings.AntiMistouchEnabled;
+                reShow = _pendingOverlay;
+                _pendingOverlay = false;
+            }
+
+            _log.Write(EventKind.OverlayClosed, Loc.Get("Sess.OverlayClosed"));
             Raise(() => OverlayClosed?.Invoke(this, EventArgs.Empty));
         }
         finally
         {
             _transition.Release();
         }
+
+        if (reShow) _ = ShowOverlayAsync();
+    }
+
+    /// <summary>锁屏/解锁通知（Windows 来自 WTS 会话通知；其他平台不会触发）。</summary>
+    private void OnSessionLockChanged(object? sender, bool locked)
+    {
+        if (locked)
+        {
+            _log.Write(EventKind.Info, Loc.Get("Sess.SessionLocked"));
+            return;
+        }
+
+        _log.Write(EventKind.Info, Loc.Get("Sess.SessionUnlocked"));
+        // 解锁后立刻重新武装输入监听：清掉锁屏期间的按键残留、恢复快捷键判定。
+        try
+        {
+            _wakeSource?.ResetAfterUnlock();
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ObjectDisposedException)
+        {
+            _log.Write(EventKind.Error, Loc.F("Sess.UnlockRearmFailed", ex.Message));
+        }
+
+        lock (_gate) _lockedInputLogged = false;
+    }
+
+    private void LogLockedInputOnce()
+    {
+        lock (_gate)
+        {
+            if (_lockedInputLogged) return;
+            _lockedInputLogged = true;
+        }
+
+        _log.Write(EventKind.InputIgnored, Loc.Get("Sess.LockedInputIgnored"));
     }
 
     private async Task StartCountdownInputAsync(CancellationToken ct)

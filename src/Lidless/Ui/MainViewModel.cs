@@ -297,6 +297,15 @@ public sealed class MainViewModel : INotifyPropertyChanged
 
     public void RefreshSettings() => RaiseAll();
 
+    /// <summary>已结束页 → 待机中（不开始新会话）。</summary>
+    public void ReturnToIdle()
+    {
+        _controller.ReturnToIdle();
+        _ended = null;
+        RefreshRecent();
+        RaiseAll();
+    }
+
     public void RefreshRecent()
     {
         var rows = _controller.RecentSessions.Select(ToRow).ToList();

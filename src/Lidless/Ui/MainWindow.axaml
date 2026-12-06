@@ -170,6 +170,7 @@
                         <TextBlock Text="{Binding LastUnexpectedMessage}" Classes="warn" IsVisible="{Binding HasUnexpected}" />
                         <StackPanel Orientation="Horizontal" Spacing="12">
                             <Button Content="{loc:Tr Main.Ended.Again}" Classes="primary" Click="OnStartAgainClick" />
+                            <Button Content="{loc:Tr Main.Ended.BackToIdle}" Classes="ghost" Click="OnBackToIdleClick" />
                             <Button Content="{loc:Tr Main.Idle.Sessions}" Classes="ghost" Click="OnOpenHistory" />
                         </StackPanel>
                     </StackPanel>

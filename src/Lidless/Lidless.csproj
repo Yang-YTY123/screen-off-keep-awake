@@ -11,6 +11,10 @@
     <AssemblyName>Lidless</AssemblyName>
     <RootNamespace>Lidless</RootNamespace>
     <ApplicationIcon>Assets\lidless.ico</ApplicationIcon>
+    <!-- 版本号唯一来源：发版时只改这里 + Main.Version 文案 + 文档/站点里的版本字样。 -->
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <!-- 窗口全部由代码构造并注入依赖，不需要 Avalonia 运行时 XAML 加载器入口。 -->
     <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>

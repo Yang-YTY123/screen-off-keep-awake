@@ -27,4 +27,13 @@ public interface IWakeSource : IAsyncDisposable
     Task StartAsync(CancellationToken ct);
 
     Task StopAsync();
+
+    /// <summary>
+    /// 工作站解锁后重新武装：系统锁定期间低层键盘钩子收不到事件、按键状态可能残留，
+    /// 解锁后需要清掉残留按键并重挂钩子，否则第一次快捷键会被吞掉。
+    /// 默认空实现（其他平台没有这个问题）。
+    /// </summary>
+    void ResetAfterUnlock()
+    {
+    }
 }

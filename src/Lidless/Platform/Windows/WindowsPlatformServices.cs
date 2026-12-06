@@ -44,5 +44,6 @@ public static class WindowsPlatformServices
         static () => new WindowsKeepAlive(),
         static () => new WindowsWakeSource(),
         new WindowsShutdownService(),
-        null);
+        null,
+        new WindowsSessionLockMonitor());
 }

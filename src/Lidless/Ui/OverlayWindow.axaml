@@ -20,6 +20,8 @@
                        TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" />
             <TextBlock Text="{loc:Tr Overlay.AutoClose}" Foreground="#B3FFFFFF"
                        FontSize="24" HorizontalAlignment="Center" />
+            <TextBlock Text="{loc:Tr Overlay.DisableHint}" Foreground="#80FFFFFF"
+                       FontSize="20" HorizontalAlignment="Center" />
         </StackPanel>
     </Grid>
 </Window>

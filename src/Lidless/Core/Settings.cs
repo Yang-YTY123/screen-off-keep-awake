@@ -14,7 +14,8 @@ public sealed class Settings
     /// <summary>倒计时秒数，1~600，默认 5。</summary>
     public int CountdownSeconds { get; set; } = 5;
 
-    public bool AntiMistouchEnabled { get; set; }
+    /// <summary>防误触模式：默认开启（普通笔记本用户更需要它挡住桌面晃动）。状态持久化。</summary>
+    public bool AntiMistouchEnabled { get; set; } = true;
 
     /// <summary>防误触 5 秒警告是否已经展示过（首次启用时展示一次）。</summary>
     public bool AntiMistouchWarningShown { get; set; }

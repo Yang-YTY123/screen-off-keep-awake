@@ -149,6 +149,45 @@ public sealed class WindowsWakeSource : IWakeSource
         return true;
     }
 
+    /// <summary>
+    /// 解锁后重新武装：锁屏期间按键事件不会送到低层钩子，<c>_keysDown</c> 可能残留、
+    /// <c>_hotkeyFired</c> 可能已被用掉；钩子本身也可能被系统摘除。三者都重置，
+    /// 保证解锁后第一次按快捷键就能生效。
+    /// </summary>
+    public void ResetAfterUnlock()
+    {
+        lock (_gate)
+        {
+            lock (_keysDown) _keysDown.Clear();
+            _hotkeyFired = false;
+
+            if (_hook is { Started: false })
+            {
+                try
+                {
+                    _hook.Dispose();
+                }
+                catch
+                {
+                    // 忽略。
+                }
+
+                try
+                {
+                    var hook = new LowLevelKeyboardHook();
+                    hook.KeyDown += OnHookKeyDown;
+                    hook.KeyUp += OnHookKeyUp;
+                    hook.Start();
+                    _hook = hook;
+                }
+                catch
+                {
+                    // 失败就继续用 GetAsyncKeyState 轮询兜底。
+                }
+            }
+        }
+    }
+
     public Task StopAsync()
     {
         lock (_gate)

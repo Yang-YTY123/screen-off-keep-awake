@@ -244,22 +244,35 @@ public partial class MainWindow : Window
 
     private void OnToggleLanguage(object? sender, RoutedEventArgs e) => _vm.ToggleLanguage();
 
-    private async void OnStartClick(object? sender, RoutedEventArgs e)
-    {
-        try
-        {
-            await _controller.StartAsync(skipCountdown: false);
-        }
-        catch (Exception ex)
-        {
-            await Dialogs.ShowInfoAsync(this, Loc.Get("Main.Fail.Start"), ex.Message);
-        }
-    }
+    private async void OnStartClick(object? sender, RoutedEventArgs e) => await StartSafelyAsync();
 
     private async void OnStartAgainClick(object? sender, RoutedEventArgs e) => await StartSafelyAsync();
 
+    /// <summary>已结束页：不开始新会话，直接回到「待机中」。</summary>
+    private void OnBackToIdleClick(object? sender, RoutedEventArgs e) => _vm.ReturnToIdle();
+
     private async Task StartSafelyAsync()
     {
+        // 防误触模式现在默认开启，五秒警告改为「首次开始熄屏」时出现（不再绑定在打开开关的动作上）。
+        if (_controller.NeedsAntiMistouchWarning)
+        {
+            try
+            {
+                var accepted = await Dialogs.ShowAntiMistouchWarningAsync(this, _vm.Settings.Hotkey);
+                if (!accepted)
+                {
+                    return;
+                }
+
+                _controller.MarkAntiMistouchWarningShown();
+                _vm.RefreshSettings();
+            }
+            catch (Exception ex)
+            {
+                _boot.Log.Write(EventKind.Error, Loc.F("Main.Log.NotifyFailed", ex.Message));
+            }
+        }
+
         try
         {
             await _controller.StartAsync(skipCountdown: false);

@@ -32,7 +32,8 @@ public sealed class PlatformServices
         Func<ISystemKeepAlive> createKeepAlive,
         Func<IWakeSource> createWakeSource,
         IShutdownService shutdown,
-        Func<string?>? unsupportedReason = null)
+        Func<string?>? unsupportedReason = null,
+        ISessionLockMonitor? sessionLock = null)
     {
         Kind = kind;
         _description = description;
@@ -41,6 +42,7 @@ public sealed class PlatformServices
         _createWakeSource = createWakeSource;
         Shutdown = shutdown;
         _unsupportedReason = unsupportedReason;
+        SessionLock = sessionLock ?? NeverLockedMonitor.Instance;
     }
 
     public PlatformKind Kind { get; }
@@ -51,6 +53,9 @@ public sealed class PlatformServices
     public IPanelService Panel { get; }
 
     public IShutdownService Shutdown { get; }
+
+    /// <summary>工作站锁定状态监听（Windows 用 WTS 会话通知；其他平台恒为未锁定）。</summary>
+    public ISessionLockMonitor SessionLock { get; }
 
     /// <summary>非空表示当前平台关键能力不可用（例如 Wayland），UI 必须明确展示。访问时本地化。</summary>
     public string? UnsupportedReason => _unsupportedReason?.Invoke();

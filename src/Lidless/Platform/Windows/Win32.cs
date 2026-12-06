@@ -197,6 +197,10 @@ internal sealed class DisplayWatcher : IDisposable
     private const int WM_POWERBROADCAST = 0x0218;
     private const int PBT_POWERSETTINGCHANGE = 0x8013;
     private const int DEVICE_NOTIFY_WINDOW_HANDLE = 0;
+    private const int WM_WTSSESSION_CHANGE = 0x02B1;
+    private const int WTS_SESSION_LOCK = 0x7;
+    private const int WTS_SESSION_UNLOCK = 0x8;
+    private const int NOTIFY_FOR_THIS_SESSION = 0;
 
     private static readonly Guid ConsoleDisplayState = new("6fe69556-704a-47a0-8f24-c28d936fda47");
     private static readonly DisplayWatcher Instance = new();
@@ -240,6 +244,9 @@ internal sealed class DisplayWatcher : IDisposable
     [DllImport("user32.dll")]
     private static extern bool UnregisterPowerSettingNotification(IntPtr handle);
 
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    private static extern bool WTSRegisterSessionNotification(IntPtr hWnd, int dwFlags);
+
     [DllImport("user32.dll")]
     private static extern int GetMessage(out MSG msg, IntPtr hWnd, uint min, uint max);
 
@@ -267,8 +274,15 @@ internal sealed class DisplayWatcher : IDisposable
     private IntPtr _hwnd;
     private volatile int _state = -1;
     private volatile int _lastOffTick = -100000;
+    private volatile bool _locked;
 
     public int State => _state;
+
+    /// <summary>当前是否锁屏（Win+L / 自动锁屏）。锁屏后普通窗口无法显示在锁屏之上。</summary>
+    public bool IsLocked => _locked;
+
+    /// <summary>锁屏状态变化（true = 已锁定）。在消息循环线程上触发，处理要快。</summary>
+    public event Action<bool>? LockStateChanged;
 
     /// <summary>距离上一次"面板断电"过去的毫秒数（没观察到则返回一个很大的值）。</summary>
     public int MillisecondsSinceOff => unchecked(Environment.TickCount - _lastOffTick);
@@ -309,6 +323,8 @@ internal sealed class DisplayWatcher : IDisposable
         {
             var guid = ConsoleDisplayState;
             RegisterPowerSettingNotification(_hwnd, ref guid, DEVICE_NOTIFY_WINDOW_HANDLE);
+            // 锁屏监听：锁屏后系统切到安全桌面，必须知道"现在锁了"，否则会点亮锁屏却看不到提示。
+            WTSRegisterSessionNotification(_hwnd, NOTIFY_FOR_THIS_SESSION);
         }
 
         _ready.Set();
@@ -345,7 +361,36 @@ internal sealed class DisplayWatcher : IDisposable
             return IntPtr.Zero;
         }
 
+        if (msg == WM_WTSSESSION_CHANGE)
+        {
+            var reason = wParam.ToInt32();
+            if (reason == WTS_SESSION_LOCK && !_locked)
+            {
+                _locked = true;
+                TryRaiseLock(true);
+            }
+            else if (reason == WTS_SESSION_UNLOCK && _locked)
+            {
+                _locked = false;
+                TryRaiseLock(false);
+            }
+
+            return IntPtr.Zero;
+        }
+
         return DefWindowProc(hWnd, msg, wParam, lParam);
+    }
+
+    private void TryRaiseLock(bool locked)
+    {
+        try
+        {
+            LockStateChanged?.Invoke(locked);
+        }
+        catch
+        {
+            // 订阅方异常不能打断消息循环。
+        }
     }
 
     public void Dispose()
