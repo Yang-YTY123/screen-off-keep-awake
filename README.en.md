@@ -10,7 +10,7 @@
 [![Platform](https://img.shields.io/badge/platform-Windows%2011%20%C2%B7%20macOS%20%C2%B7%20Linux-lightgrey)](#platforms)
 [![CI](https://github.com/Yang-YTY123/screen-off-keep-awake/actions/workflows/ci.yml/badge.svg)](https://github.com/Yang-YTY123/screen-off-keep-awake/actions/workflows/ci.yml)
 
-![Lidless main window](docs/screenshots/main-zh.png)
+![Lidless main window](docs/screenshots/main-en.png)
 
 ---
 
@@ -197,6 +197,12 @@ tests/Lidless.Tests/    xUnit tests
 docs/                   self-test report, engine decision log, requirements, verification steps, screenshots
 .github/workflows/      CI
 ```
+
+More screenshots:
+
+![Countdown](docs/screenshots/countdown-zh.png)
+![Chinese UI](docs/screenshots/main-zh.png)
+![Anti-mistouch hint](docs/screenshots/overlay-zh.png)
 
 ## License
 
