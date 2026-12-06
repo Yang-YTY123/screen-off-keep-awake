@@ -108,7 +108,7 @@ Why this works, mechanically: when the display idle timer expires, the power man
 
 Requirements: Windows 10/11 x64. The release build is self-contained — **no .NET installation needed**.
 
-1. Download `Lidless-v1.0.0-win-x64.zip` from [Releases](https://github.com/Yang-YTY123/screen-off-keep-awake/releases), unzip it anywhere.
+1. Download `Lidless-v1.0.1-win-x64.zip` from [Releases](https://github.com/Yang-YTY123/screen-off-keep-awake/releases), unzip it anywhere.
 2. Double-click `Lidless.exe`. The first run shows a one-time intro.
 3. Click **开始熄屏 / Start panel-off**. A 5-second countdown runs (any key cancels), then the panel goes dark — takes about **2–4 seconds** from the countdown ending.
 4. Press any key or move the mouse: the panel lights up **once**, in about 0.2 s, and the session is recorded.
@@ -150,6 +150,15 @@ dotnet publish src/Lidless/Lidless.csproj -c Release -r win-x64 --self-contained
 - **Statistics for an interrupted session are bounded**, not exact: "unexpected interruption, last alive at HH:MM:SS (error ≤ 20 s)" because the heartbeat is written every 20 s.
 - **Internal panel only.** External monitors are not switched off.
 
+## What happens when you lock the workstation (Win+L)
+
+Lidless never locks the screen itself, but you can always press Win+L. Behaviour in each mode:
+
+- **Normal mode**: the lock screen owns the display, so any input lights the lock screen (Windows behaviour, an app cannot prevent it). The session keeps running and the 2-second display timeout darkens the panel again right away.
+- **Anti-mistouch mode**: Lidless notices the lock through Windows session (WTS) notifications and **stops showing the anti-mistouch hint while locked** — Windows switches to the secure desktop, and ordinary app windows cannot be drawn above it. Lighting the panel for 10 seconds would only produce a "lock screen lit up with nothing visible" effect. So while locked it ignores input and keeps the panel off, then resumes after unlock.
+- **The first key press after unlocking**: the keystroke that dismisses the lock screen is consumed by the lock screen itself and never reaches an app. Lidless clears stale key state and re-arms its keyboard hook as soon as it sees the unlock, so **one hotkey press normally ends the session after unlocking**; if your first press was the one that dismissed the lock screen, press it once more.
+
+In one line: while locked, the panel stays dark instead of lighting up to show a hint nobody can see.
 ## If you are looking for…
 
 **中文**：如果你在搜"笔记本怎么关屏继续跑程序"、"Windows 关掉屏幕但电脑继续运行"、"笔记本挂机跑 AI 模型屏幕太亮怎么关"、"合盖不休眠 关屏保活"、"screen off keep running Windows laptop"——这个项目就是为这件事写的：内屏真断电、机器不睡、一按就回来、绝不锁屏。它不是让屏幕变黑，也不是把亮度调到 0。
