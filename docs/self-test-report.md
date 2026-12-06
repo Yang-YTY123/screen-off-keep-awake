@@ -283,7 +283,7 @@
 | ④ | Win+L 锁屏后提示界面不再显示 | Windows 锁屏切到安全桌面，普通应用窗口无法绘制在锁屏之上 | 新增 `ISessionLockMonitor`（Windows 用 WTS 会话通知 `WM_WTSSESSION_CHANGE`）；锁定期间忽略输入、保持熄屏，解锁恢复；README 增加「手动锁屏时会发生什么」整节 |
 | ⑤ | 锁屏较久后解锁，快捷键第一次无效 | 锁定期间键盘事件被安全桌面接管，钩子收不到抬起，按键状态残留；解锁后首次命中判定失败 | 解锁通知触发 `IWakeSource.ResetAfterUnlock()`：清空 `_keysDown`、复位一次性标志、重挂低层键盘钩子（失败则继续轮询兜底） |
 
-### 10.2 验证方式与结果（真机，`E:\Lidless\_pub\test` 构建）
+### 10.2 验证方式与结果（真机，发布前本地构建）
 
 - **① 返回主页**：开始熄屏 → 注入鼠标唤醒 → 已结束页出现「再来一次 / **返回主页** / 历史会话」→ 点「返回主页」→ 日志 `已返回待机中`，界面回到「待机中」+「开始熄屏」。**通过**
 - **② 默认开启 + 警告 + 持久化**：`settings.json` 删掉 `antiMistouchEnabled` 字段（模拟新用户）→ 点「开始熄屏」→ 弹出「启用防误触模式」5 秒警告（提示快捷键 Ctrl+F9+F10，可「暂不启用」）→ 点「我已记住快捷键」→ 进入倒计时并熄屏；`settings.json` 落盘 `antiMistouchEnabled: true`、`antiMistouchWarningShown: true`。**通过**
