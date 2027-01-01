@@ -23,7 +23,7 @@ public sealed class LogWindow : Window
         Height = 640;
         MinWidth = 700;
         MinHeight = 460;
-        Background = new SolidColorBrush(Color.Parse("#FF0F1117"));
+        Background = new SolidColorBrush(Color.Parse("#FF202020"));
         Content = new LogView(log);
     }
 }

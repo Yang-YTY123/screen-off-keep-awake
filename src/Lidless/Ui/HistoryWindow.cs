@@ -22,7 +22,7 @@ public sealed class HistoryWindow : Window
         Height = 600;
         MinWidth = 520;
         MinHeight = 420;
-        Background = new SolidColorBrush(Color.Parse("#FF0F1117"));
+        Background = new SolidColorBrush(Color.Parse("#FF202020"));
         Content = new SessionListView { DataContext = viewModel };
     }
 }

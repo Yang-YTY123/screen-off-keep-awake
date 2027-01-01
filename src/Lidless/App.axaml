@@ -3,8 +3,35 @@
              x:Class="Lidless.App"
              RequestedThemeVariant="Dark">
 
+    <Application.Resources>
+        <Color x:Key="AppAccentColor">#FF60CDFF</Color>
+        <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FF202020" />
+        <SolidColorBrush x:Key="AppLayerBrush" Color="#FF272727" />
+        <SolidColorBrush x:Key="AppCardBrush" Color="#FF2B2B2B" />
+        <SolidColorBrush x:Key="AppCardStrokeBrush" Color="#FF3D3D3D" />
+        <SolidColorBrush x:Key="AppDividerBrush" Color="#FF3A3A3A" />
+        <SolidColorBrush x:Key="AppTextPrimaryBrush" Color="#FFFFFFFF" />
+        <SolidColorBrush x:Key="AppTextSecondaryBrush" Color="#FFC5C5C5" />
+        <SolidColorBrush x:Key="AppTextTertiaryBrush" Color="#FF9E9E9E" />
+        <SolidColorBrush x:Key="AppAccentBrush" Color="#FF60CDFF" />
+        <SolidColorBrush x:Key="AppAccentHoverBrush" Color="#FF7AD8FF" />
+        <SolidColorBrush x:Key="AppAccentPressedBrush" Color="#FF4FB5E6" />
+        <SolidColorBrush x:Key="AppAccentTextBrush" Color="#FF000000" />
+        <SolidColorBrush x:Key="AppSubtleBrush" Color="#FF2D2D2D" />
+        <SolidColorBrush x:Key="AppSubtleHoverBrush" Color="#FF3A3A3A" />
+        <SolidColorBrush x:Key="AppSubtlePressedBrush" Color="#FF262626" />
+        <SolidColorBrush x:Key="AppWarnBrush" Color="#FFFFD166" />
+        <SolidColorBrush x:Key="AppWarningBannerBrush" Color="#33FFB900" />
+        <SolidColorBrush x:Key="AppStatBrush" Color="#FF323232" />
+        <SolidColorBrush x:Key="AppChipBrush" Color="#FF333333" />
+    </Application.Resources>
+
     <Application.Styles>
-        <FluentTheme />
+        <FluentTheme>
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#FF60CDFF" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
         <StyleInclude Source="avares://Lidless/Ui/AppStyles.axaml" />
     </Application.Styles>
 </Application>

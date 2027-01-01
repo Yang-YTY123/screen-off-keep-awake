@@ -19,7 +19,8 @@
 
         <TextBlock x:Name="PathText" Grid.Row="1" Classes="hint" Margin="0,6,0,8" />
 
-        <Border Grid.Row="2" Background="#FF12151D" CornerRadius="8" Padding="2">
+        <Border Grid.Row="2" Background="#FF2B2B2B" BorderBrush="#FF3D3D3D" BorderThickness="1"
+                CornerRadius="6" Padding="2">
             <TextBox x:Name="PreviewBox" IsReadOnly="True" AcceptsReturn="True"
                      TextWrapping="NoWrap" FontFamily="Cascadia Mono,Consolas,monospace" FontSize="12.5"
                      ScrollViewer.VerticalScrollBarVisibility="Auto"

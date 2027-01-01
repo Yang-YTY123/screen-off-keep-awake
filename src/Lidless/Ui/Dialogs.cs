@@ -12,10 +12,14 @@ namespace Lidless.Ui;
 /// <summary>代码内构建的轻量对话框，避免为一次性弹层引入额外 XAML 文件。</summary>
 public static class Dialogs
 {
-    private static readonly IBrush DialogBackground = new SolidColorBrush(Color.Parse("#FF141821"));
-    private static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#FF2F6FED"));
-    private static readonly IBrush HotkeyColor = new SolidColorBrush(Color.Parse("#FFFFD166"));
-    private static readonly IBrush WarningColor = new SolidColorBrush(Color.Parse("#FFFFB74D"));
+    private static readonly IBrush DialogBackground = new SolidColorBrush(Color.Parse("#FF2B2B2B"));
+    private static readonly IBrush Accent = new SolidColorBrush(Color.Parse("#FF60CDFF"));
+    private static readonly IBrush AccentText = new SolidColorBrush(Colors.Black);
+    private static readonly IBrush Secondary = new SolidColorBrush(Color.Parse("#FF2D2D2D"));
+    private static readonly IBrush SecondaryBorder = new SolidColorBrush(Color.Parse("#FF3D3D3D"));
+    private static readonly IBrush HotkeyColor = new SolidColorBrush(Color.Parse("#FF60CDFF"));
+    private static readonly IBrush WarningColor = new SolidColorBrush(Color.Parse("#FFFFD166"));
+    private static readonly IBrush HintColor = new SolidColorBrush(Color.Parse("#FFC5C5C5"));
 
     public static async Task ShowInfoAsync(Window owner, string title, string message, string? closeText = null)
     {
@@ -137,7 +141,7 @@ public static class Dialogs
         {
             Text = Loc.Get("Dlg.Capture.ConflictHint"),
             FontSize = 12.5,
-            Foreground = new SolidColorBrush(Color.Parse("#99FFFFFF")),
+            Foreground = HintColor,
             TextWrapping = TextWrapping.Wrap
         };
 
@@ -191,15 +195,24 @@ public static class Dialogs
         {
             Content = text,
             MinWidth = 110,
-            Padding = new Thickness(16, 10),
+            Padding = new Thickness(16, 8),
+            CornerRadius = new CornerRadius(4),
+            BorderThickness = new Thickness(1),
             HorizontalContentAlignment = HorizontalAlignment.Center
         };
 
         if (primary)
         {
             button.Background = Accent;
-            button.Foreground = new SolidColorBrush(Colors.White);
+            button.Foreground = AccentText;
+            button.BorderBrush = Accent;
             button.FontWeight = FontWeight.SemiBold;
+        }
+        else
+        {
+            button.Background = Secondary;
+            button.Foreground = new SolidColorBrush(Colors.White);
+            button.BorderBrush = SecondaryBorder;
         }
 
         return button;
@@ -212,7 +225,8 @@ public static class Dialogs
             Text = message,
             TextWrapping = TextWrapping.Wrap,
             FontSize = 14,
-            LineHeight = 22
+            LineHeight = 22,
+            Foreground = new SolidColorBrush(Color.Parse("#FFFFFFFF"))
         };
 
         var footer = new StackPanel

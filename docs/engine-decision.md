@@ -1,4 +1,4 @@
-# 引擎选型记录：为什么是「系统空闲熄屏 + 保活请求」
+﻿# 引擎选型记录：为什么是「系统空闲熄屏 + 保活请求」
 
 记录日期：2026-12-06　靶机：一台 RTX 5070 Ti Laptop 独显直连笔记本 / Win11 26200.8246 / ConnectedStandby=true /
 RTX 5070 Ti Laptop（32.0.16.2114）/ 内屏 BOE NE160QDM-NM9 2560x1600@300Hz，eDP 直连独显。
@@ -44,7 +44,7 @@ USB 重新枚举（蜂鸣）、锁屏进程 `LockApp.exe` 被挂起（Applicatio
 | 9 | NVAPI `NvAPI_Disp_DpAuxChannelControl` 写 DPCD 0x600=D3 | 接口 ID 已知（`0x8EB56969`），但结构体 `NV_DPCD_PARAMS_VER3` 无公开定义，NVIDIA 官方论坛确认「没人知道 hopCount/hop/tilePosition 的含义」 | ✗（不可行，缺少可验证的结构定义） |
 | 10 | `ES_AWAYMODE_REQUIRED`（让系统进入「离开模式」） | S0 机型上被忽略，实测仍进连接待机 | ✗ |
 | 11 | 亮度归零 / 纯黑画面 | 背光未断（用户已定性为「假熄屏」） | ✗ |
-| 12 | **系统空闲熄屏 + `ES_SYSTEM_REQUIRED` + `PowerRequestSystemRequired` 保活** | 面板 **1.46 秒**断电（`CONSOLE_DISPLAY_STATE=0`）；整个熄屏期只有 1 条**被保活请求中止**的 506（原因 `Idle Timeout`），**没有任何一条原因含 `SC_MONITORPOWER`**；1 秒心跳最大间隔 **1.014 s**（零冻结）；任意输入 **一次点亮**；不锁屏 | ✓ |
+| 12 | **系统空闲熄屏 + `ES_SYSTEM_REQUIRED` + `PowerRequestSystemRequired` 保活** | 面板 **1.46 秒**断电（`CONSOLE_DISPLAY_STATE=0`）；整个熄屏期只有 1 条**被保活请求中止**的 506（原因 `Idle Timeout`），**没有任何一条原因含 `SC_MONITORPOWER`**；1 秒心跳最大间隔 **1.014 s**（零冻结）；任意输入 **一次点亮**；配合会话期间临时 `DelayLockInterval=0xFFFFFFFF`（2027-01-01 修复）不出现锁屏 | ✓ |
 
 ## 3. 为什么 12 号可行（机理）
 
@@ -67,7 +67,7 @@ USB 重新枚举（蜂鸣）、锁屏进程 `LockApp.exe` 被挂起（Applicatio
 
 1. 熄屏有 1–6 秒延迟（超时语义），做不到「点击即刻黑」。
 2. 依赖系统自身熄屏：若有程序阻止熄屏（视频、演示、远程桌面），超时不会生效。
-   引擎等 15 秒（2 秒超时 + 12 秒余量 + 1 秒轮询）仍未见 `CONSOLE_DISPLAY_STATE=0` 就回滚设置并报失败，
+   引擎等 14 秒（2 秒超时 + 12 秒余量，100 毫秒轮询）仍未见 `CONSOLE_DISPLAY_STATE=0` 就回滚设置并报失败，
    绝不假装成功。
 3. 我们把「关闭屏幕」超时临时改成 2 秒（并用 ES_DISPLAY_REQUIRED 先点后关，强制系统按新超时重新计时），会话结束恢复原值，并被备份文件保护（强杀后可恢复）。
    这是本方案唯一改动的系统设置；用户已明确允许（方案 a）。
@@ -81,7 +81,7 @@ USB 重新枚举（蜂鸣）、锁屏进程 `LockApp.exe` 被挂起（Applicatio
 | 背光真灭（面板断电） | 走系统显示器断电流程，`GUID_CONSOLE_DISPLAY_STATE` 由 1 变 0（不是亮度 0、不是黑画面） | `EngineTest` 日志 1.46 s 达成；浸泡测试全程 `State=0` |
 | 任务零冻结 | 保活请求先于熄屏请求生效，系统不进入连接待机 | 浸泡测试：1 秒心跳最大间隔 1.014 s；窗口内核事件只有 1 条 `Idle Timeout` 型 506（被中止）+ 唤醒时 1 条 507，无 `SC_MONITORPOWER` 型事件 |
 | 唤醒一次性成功 | 只等真实输入，不发 `-1`；输入即结束会话并恢复设置 | UIA 注入 → `[信息] 内屏已点亮（用户输入）` + `[唤醒] 会话结束`，单次 |
-| 绝不锁屏 | 程序不调用 `LockWorkStation`，不改任何锁屏相关设置 | 两次真实熄屏期间 `LockApp`/`LogonUI` 进程均不存在 |
+| 不锁屏 | 程序不调用 `LockWorkStation`；会话期间临时把 `HKCU\Control Panel\Desktop\DelayLockInterval` 设为 `0xFFFFFFFF`，结束后恢复原值 | 2027-01-01 真机实测：会话期间 `DelayLockInterval=-1`、桌面保持 Default、Winlogon 811/812 锁屏事件 0 条 |
 
 ## 6. 仍然存在的风险（不隐瞒）
 

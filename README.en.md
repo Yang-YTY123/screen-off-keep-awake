@@ -38,12 +38,12 @@ Lidless does the one thing that actually works on the machine it was built and v
 | **Real panel-off** | Power to the internal panel is cut (D3), not dimmed, not a black overlay. Verified by `GUID_CONSOLE_DISPLAY_STATE` power notifications and by the panel going dark with the backlight off. |
 | **Machine stays awake** | A `SetThreadExecutionState(ES_SYSTEM_REQUIRED)` + `PowerRequestSystemRequired` pair holds the system in a running state for the whole session. No sleep, no Modern Standby entry, no freeze. |
 | **One-shot wake** | Any key or mouse movement ends the session and lights the panel once. No "lights up for one second, then black again", no loop, no pressing ten times. |
-| **No auto-lock, ever** | Lidless never calls `LockWorkStation`, never touches lock-screen settings, never requires a password to come back. |
-| **No admin rights** | Runs as a normal user. No service, no driver, no registry writes. |
-| **Honest failure** | If something holds the display open (phone mirroring, video players, presentation mode, remote desktop), the session fails after 15 s with a readable reason and a hint about which process is likely holding it. The settings are restored. |
+| **No lock screen** | Lidless never calls `LockWorkStation`. While a session is active it temporarily sets Windows' "require sign-in after away" delay (`HKCU\Control Panel\Desktop\DelayLockInterval`) to never so Modern Standby cannot lock the screen when the display turns off, and restores it the moment the session ends. |
+| **No admin rights** | Runs as a normal user. No service, no driver; it only temporarily changes the current power plan's "turn off display" timeout and `DelayLockInterval`, restoring both when the session ends. |
+| **Honest failure** | If something holds the display open (phone mirroring, video players, presentation mode, remote desktop), the session fails after 14 s with a readable reason and a hint about which process is likely holding it. The settings are restored. |
 | **Crash-safe settings** | The original "turn off display" timeout is saved to a backup file before the session and restored after it; if the app is killed mid-session, the next start restores it automatically. |
 | **Session log & statistics** | Every session is recorded: start, panel-off achieved, wake reason, timed-shutdown set/cancelled/executed, unexpected interruption, exit. Viewable in the app and written to a log file. |
-| **Anti-mistouch mode** | Optional. Only a hotkey (default `Ctrl+F9+F10`) ends the session; a mis-touch lights a black hint screen for 10 s, then goes dark again, with a 30 s cooldown so a shaking desk cannot strobe the panel. |
+| **Anti-mistouch mode** | Optional. Only a hotkey (default `Ctrl+F9+F10`) ends the session; a mis-touch lights a black hint screen for 10 s, then goes dark again; every new mis-touch shows the hint again. |
 | **Scheduled shutdown** | Optional per-session "shut down after X hours". Any wake cancels it and tells you so. |
 | **Bilingual UI** | Chinese and English, following the system display language on first run, switchable at runtime, remembered across restarts. |
 | **Single instance** | Starting it again while a session is running brings up a status window ("session running, X h Y m") instead of a second engine. |
@@ -97,25 +97,25 @@ Why this works, mechanically: when the display idle timer expires, the power man
 ### Clever bits worth mentioning
 
 - **Re-arming the idle timer.** After writing the new 2 s timeout, the old timer may still be running with its previous cycle, so the panel-off could take many seconds. Calling `SetThreadExecutionState(ES_DISPLAY_REQUIRED)` and immediately `ES_CONTINUOUS` forces the display idle timer to be re-armed with the new value. Measured effect: panel-off time went from 4.2 s–12.4 s (jittery) to **2.5 s–3.4 s** (stable).
-- **No fake success.** `TurnOffAsync` only returns success after the power notification says the display is off. If 15 s pass without it, the app restores the power plan, reports failure and names likely culprits. That is why the GUI can truthfully say "the panel is off".
+- **No fake success.** `TurnOffAsync` only returns success after the power notification says the display is off. If 14 s pass without it, the app restores the power plan, reports failure and names likely culprits. That is why the GUI can truthfully say "the panel is off".
 - **Cancel is instant.** The whole start sequence holds a semaphore; the "end now" button used to queue behind it for 15 s. A linked `CancellationTokenSource` is now cancelled first, the panel wait unwinds, the power plan is restored inside the `catch`, and the button returns in **0.21 s**.
 - **Wake source is armed only after the panel was seen off.** Input during the 2 s wait cannot kill the session; input after the panel went dark ends it. The source polls `GetLastInputInfo` every 80 ms and additionally installs a `WH_KEYBOARD_LL` hook for the hotkey (injected keyboard events are filtered by the OS, so a hook is the only reliable way to see a real `Ctrl+F9+F10`).
 - **Crash-safe restore.** The original timeout is written to `%LOCALAPPDATA%\Lidless\video-idle-backup.txt` before the change; on start the app checks for an orphaned backup (previous run killed) and restores it.
 - **Localization without duplicated strings.** 322 keys in 5 embedded JSON files. Switching language re-renders every control instantly. Avalonia's indexer bindings do not refresh on `Item[]` notifications (verified the hard way), so each key is wrapped in a small observable `LocText` object and bound by property — that is the piece that makes the language button actually work without restarting.
-- **Single-file, self-contained publish.** `Lidless.exe` is one ~94 MB file with the runtime inside; copy it anywhere and double-click. No installer, no admin, no registry.
+- **Single-file, self-contained publish.** `Lidless.exe` is one ~94 MB file with the runtime inside; copy it anywhere and double-click. No installer, no admin; it leaves no persistent system-setting changes.
 
 ## Quick start
 
 Requirements: Windows 10/11 x64. The release build is self-contained — **no .NET installation needed**.
 
-1. Download `Lidless-v1.0.1-win-x64.zip` from [Releases](https://github.com/Yang-YTY123/screen-off-keep-awake/releases), unzip it anywhere.
+1. Download `Lidless-v1.0.2-win-x64.zip` from [Releases](https://github.com/Yang-YTY123/screen-off-keep-awake/releases), unzip it anywhere.
 2. Double-click `Lidless.exe`. The first run shows a one-time intro.
 3. Click **开始熄屏 / Start panel-off**. A 5-second countdown runs (any key cancels), then the panel goes dark — takes about **2–4 seconds** from the countdown ending.
 4. Press any key or move the mouse: the panel lights up **once**, in about 0.2 s, and the session is recorded.
 
 Optional:
 
-- **Anti-mistouch**: turn it on in settings. The first time you enable it, a 5-second non-skippable warning explains that from now on only `Ctrl+F9+F10` ends the session. Mis-touches light a black hint screen for 10 s and are then ignored for 30 s.
+- **Anti-mistouch**: turn it on in settings. The first time you enable it, a 5-second non-skippable warning explains that from now on only `Ctrl+F9+F10` ends the session. Mis-touches light a black hint screen for 10 s and then go dark again; every input shows it again.
 - **Scheduled shutdown**: choose "after X hours" before starting. If you wake before that, the plan is cancelled and a dialog tells you so.
 - **Language**: the button in the header switches between 中文 and English; the choice is remembered.
 
@@ -131,7 +131,7 @@ cd screen-off-keep-awake
 dotnet build src/Lidless/Lidless.csproj -c Release
 dotnet run --project src/Lidless/Lidless.csproj -c Release
 
-# unit tests (30 tests)
+# unit tests (36 tests)
 dotnet test tests/Lidless.Tests/Lidless.Tests.csproj -c Release
 
 # single-file, self-contained publish
@@ -141,7 +141,7 @@ dotnet publish src/Lidless/Lidless.csproj -c Release -r win-x64 --self-contained
 
 ## Honest limitations
 
-- **It depends on the OS "turn off display" path.** Any program that holds `ES_DISPLAY_REQUIRED` (phone mirroring such as OPPO/OPhone Assistant, video players, presentation mode, remote-desktop tools) prevents the panel from going dark. Lidless cannot override that, so it fails honestly after 15 s, restores your settings, and tells you which processes look responsible.
+- **It depends on the OS "turn off display" path.** Any program that holds `ES_DISPLAY_REQUIRED` (phone mirroring such as OPPO/OPhone Assistant, video players, presentation mode, remote-desktop tools) prevents the panel from going dark. Lidless cannot override that, so it fails honestly after 14 s, restores your settings, and tells you which processes look responsible.
 - **Panel-off is not instant.** Expect 2–4 seconds. A command-style immediate switch exists (`SC_MONITORPOWER`) and it is exactly the thing that freezes this machine, so it is not used.
 - **Verified on one machine.** Windows 11 26200, Modern Standby, RTX 5070 Ti driving the internal panel. Other laptops, discrete-GPU/MUX setups, or machines with legacy S3 sleep need their own verification — the mechanism should be safer on S3 machines (no Modern Standby to enter) but I have not measured it.
 - **macOS and Linux builds exist but are untested on real hardware.** The same UI and state machine run there; the platform layer uses `xset`/Wayland DPMS on Linux and `pmset displaysleepnow` on macOS. Treat them as experimental.
@@ -175,7 +175,7 @@ This is a personal project. I use it every night on my own laptop, so it will ke
 
 | Layer | What | Result |
 |---|---|---|
-| Unit tests | 30 xUnit tests: resource key parity for both languages, system-language detection table, normalization, missing-key fallback, format fallback, shared observable text objects, every key referenced from XAML exists | **30/30 pass** (`dotnet test`) |
+| Unit tests | 36 xUnit tests: resource key parity for both languages, system-language detection table, normalization, missing-key fallback, format fallback, shared observable text objects, every key referenced from XAML exists | **36/36 pass** (`dotnet test`) |
 | Build | Release build of the app | **0 warnings, 0 errors** |
 | CI | GitHub Actions on `windows-latest`: restore, build, test, upload results | see the badge above |
 | End-to-end | PowerShell + UI Automation scripts driving the real window: start, countdown, skip, cancel-during-wait, wake by input, anti-mistouch cycle, single instance, timed-shutdown cancel, exit, unexpected interruption | 8 flows, all re-run after every change |
@@ -190,8 +190,8 @@ The three red lines of the project, measured on the target machine:
 | **Panel really off** | `GUID_CONSOLE_DISPLAY_STATE` power notification + visually confirmed dark panel with backlight off | dark in **2.5–3.4 s** (skip) / **2.9–3.7 s** (countdown) |
 | **No freeze** | 1 s self-check log + 20 s heartbeat file + separate 1 s workload process (CPU spin 30 ms, ping, timestamp) | 10 min 12 s soak: 551 workload lines, max gap **1251 ms**; 16 min 7 s soak: 1134 lines, max gap 5016 ms (a `Test-Connection` hiccup, no minute-long hole); kernel log shows one `506 Idle Timeout` and one `507 Input`, **no CS entry, no `SC_MONITORPOWER` reason** |
 | **One-shot wake** | real key press / real hotkey / injected mouse | panel on in **0.2 s**, session ends once, no re-darkening (verified in 30+ sessions) |
-| No auto-lock | no `LockWorkStation` call anywhere; `LockApp`/`LogonUI` process check during sessions | never appeared |
-| Failure path | a helper program holds `ES_DISPLAY_REQUIRED` while a session starts | fails after **15 s**, settings restored, message names the likely culprit |
+| No lock screen | no `LockWorkStation` call anywhere; during sessions `DelayLockInterval=0xFFFFFFFF` temporarily and restored afterwards; zero `Winlogon 811/812` lock notifications | passed (verified 2027-01-01) |
+| Failure path | a helper program holds `ES_DISPLAY_REQUIRED` while a session starts | fails after **14 s**, settings restored, message names the likely culprit |
 
 Historical experiments that ruled out the obvious routes (broadcast `SC_MONITORPOWER`, targeted `SC_MONITORPOWER`, DDC/CI, legacy IOCTL, CCD, `ES_AWAYMODE_REQUIRED`) are documented with numbers, event-log excerpts and the BSOD parameters in [`docs/self-test-report.md`](docs/self-test-report.md).
 

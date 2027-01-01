@@ -363,8 +363,8 @@
       <div class="hero-copy">
         <p class="eyebrow">
           <span class="dot" aria-hidden="true"></span>
-          <span class="lang-zh">Windows 10/11 x64 · v1.0.1 · 内屏熄屏工具</span>
-          <span class="lang-en">Windows 10/11 x64 · v1.0.1 · laptop panel off</span>
+          <span class="lang-zh">Windows 10/11 x64 · v1.0.2 · 内屏熄屏工具</span>
+          <span class="lang-en">Windows 10/11 x64 · v1.0.2 · laptop panel off</span>
         </p>
         <h1>
           <span class="lang-zh">把笔记本内屏真正关掉，<br>机器继续全速跑。</span>
@@ -491,14 +491,14 @@
           </div>
           <h3><span class="lang-zh">失败也诚实</span><span class="lang-en">Honest failure</span></h3>
           <p>
-            <span class="lang-zh">有程序占着显示器时，15 秒后如实报错、指出疑似进程，并把电源计划恢复原样。</span>
-            <span class="lang-en">If something holds the display open, it fails after 15 s with a real reason, names likely culprits, and restores your power plan.</span>
+            <span class="lang-zh">有程序占着显示器时，14 秒后如实报错、指出疑似进程，并把电源计划恢复原样。</span>
+            <span class="lang-en">If something holds the display open, it fails after 14 s with a real reason, names likely culprits, and restores your power plan.</span>
           </p>
         </article>
       </div>
       <p class="strip">
-        <span class="lang-zh">普通用户运行，无服务、无驱动、不写注册表；单文件约 94 MB，不需要安装 .NET。</span>
-        <span class="lang-en">Runs as a normal user: no service, no driver, no registry writes. One ~94 MB file, no .NET installation.</span>
+        <span class="lang-zh">普通用户运行，无服务、无驱动；会话期间临时调整电源计划的「关闭屏幕」超时与「离开后要求重新登录」延迟，会话结束立即恢复；单文件约 94 MB，不需要安装 .NET。</span>
+        <span class="lang-en">Runs as a normal user: no service, no driver; it temporarily adjusts the power plan's "turn off display" timeout and the "require sign-in after away" delay while a session is active, and restores both when the session ends. One ~94 MB file, no .NET installation.</span>
       </p>
     </div>
   </section>
@@ -515,24 +515,24 @@
       </div>
       <div class="shots">
         <figure class="shot">
-          <img src="screenshots/main-zh.png" width="1252" height="1436" alt="Lidless 主界面，待机中 / Lidless main window in standby">
+          <img src="screenshots/main-zh.png" width="1282" height="1436" alt="Lidless 主界面，待机中 / Lidless main window in standby">
           <figcaption>
             <span class="lang-zh">主界面：待机中，可查看上次会话与熄屏设置。</span>
             <span class="lang-en">Main window: standby, with the last session and panel-off settings.</span>
           </figcaption>
         </figure>
         <figure class="shot">
-          <img src="screenshots/main-en.png" width="1252" height="1436" alt="Lidless 英文界面 / Lidless English interface">
+          <img src="screenshots/main-en.png" width="1282" height="1436" alt="Lidless 英文界面 / Lidless English interface">
           <figcaption>
             <span class="lang-zh">英文界面，与中文版完全对等。</span>
             <span class="lang-en">The English UI, fully at parity with Chinese.</span>
           </figcaption>
         </figure>
         <figure class="shot">
-          <img src="screenshots/countdown-zh.png" width="1252" height="1436" alt="Lidless 熄屏倒计时界面 / Lidless countdown screen">
+          <img src="screenshots/countdown-zh.png" width="1282" height="1436" alt="Lidless 熄屏倒计时界面 / Lidless countdown screen">
           <figcaption>
-            <span class="lang-zh">开始前的 5 秒倒计时，任意键或点击即可取消。</span>
-            <span class="lang-en">The 5-second countdown; any key or a click cancels it.</span>
+            <span class="lang-zh">开始前的倒计时（默认 5 秒、可调），任意键或点击即可取消。</span>
+            <span class="lang-en">The countdown (5 s by default, adjustable); any key or a click cancels it.</span>
           </figcaption>
         </figure>
         <figure class="shot shot--overlay">
@@ -654,12 +654,12 @@
           <p class="stat-note"><span class="lang-zh">1134 行，最大间隔 5016 ms（Test-Connection 偶发）。</span><span class="lang-en">1134 lines, max gap 5016 ms (a Test-Connection hiccup).</span></p>
         </div>
         <div class="stat">
-          <p class="stat-value">30 / 30</p>
+          <p class="stat-value">36 / 36</p>
           <p class="stat-label"><span class="lang-zh">单元测试</span><span class="lang-en">Unit tests</span></p>
           <p class="stat-note"><span class="lang-zh">xUnit，<code>dotnet test</code> 全部通过。</span><span class="lang-en">xUnit via <code>dotnet test</code>, all passing.</span></p>
         </div>
         <div class="stat">
-          <p class="stat-value"><span class="lang-zh">15 秒</span><span class="lang-en">15 s</span></p>
+          <p class="stat-value"><span class="lang-zh">14 秒</span><span class="lang-en">14 s</span></p>
           <p class="stat-label"><span class="lang-zh">失败路径</span><span class="lang-en">Failure path</span></p>
           <p class="stat-note"><span class="lang-zh">显示器被占用时如实报错并恢复设置。</span><span class="lang-en">Reports the failure and restores settings when the display is held open.</span></p>
         </div>
@@ -685,8 +685,8 @@
         <div class="limit">
           <h3><span class="lang-zh">依赖系统的关屏路径</span><span class="lang-en">It depends on the OS display-off path</span></h3>
           <p>
-            <span class="lang-zh">任何持有 <code>ES_DISPLAY_REQUIRED</code> 的程序（手机投屏、视频播放器、演示模式、远程桌面）都会让内屏无法熄灭。Lidless 不绕过它：15 秒后报错、恢复设置、指出疑似进程。</span>
-            <span class="lang-en">Any program holding <code>ES_DISPLAY_REQUIRED</code> (phone mirroring, video players, presentation mode, remote desktop) prevents the panel from going dark. Lidless does not override it: it fails after 15 s, restores your settings and names likely culprits.</span>
+            <span class="lang-zh">任何持有 <code>ES_DISPLAY_REQUIRED</code> 的程序（手机投屏、视频播放器、演示模式、远程桌面）都会让内屏无法熄灭。Lidless 不绕过它：14 秒后报错、恢复设置、指出疑似进程。</span>
+            <span class="lang-en">Any program holding <code>ES_DISPLAY_REQUIRED</code> (phone mirroring, video players, presentation mode, remote desktop) prevents the panel from going dark. Lidless does not override it: it fails after 14 s, restores your settings and names likely culprits.</span>
           </p>
         </div>
         <div class="limit">

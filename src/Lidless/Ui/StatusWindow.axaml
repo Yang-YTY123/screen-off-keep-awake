@@ -4,19 +4,21 @@
         xmlns:loc="using:Lidless.Core.Localization"
         x:Class="Lidless.Ui.StatusWindow"
         Title="{loc:Tr Status.Title}"
-        Width="460" Height="250"
+        Width="480" Height="310"
         CanResize="False"
         WindowStartupLocation="CenterOwner"
-        Background="#FF0F1117">
+        Background="#FF202020">
 
-    <StackPanel Margin="24" Spacing="14">
-        <TextBlock Text="{loc:Tr Status.Section}" Classes="title" />
-        <TextBlock x:Name="SummaryText" FontSize="17" TextWrapping="Wrap" />
-        <TextBlock x:Name="DetailText" Classes="hint" />
-        <TextBlock x:Name="StateText" Classes="warn" />
-        <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,8,0,0">
-            <Button x:Name="CloseButton" Content="{loc:Tr Status.Close}" Classes="ghost" />
-            <Button x:Name="EndButton" Content="{loc:Tr Status.End}" Classes="primary" />
+    <Border Classes="card" Margin="16">
+        <StackPanel Spacing="12">
+            <TextBlock Text="{loc:Tr Status.Section}" Classes="title" />
+            <TextBlock x:Name="SummaryText" FontSize="16" TextWrapping="Wrap" />
+            <TextBlock x:Name="DetailText" Classes="hint" />
+            <TextBlock x:Name="StateText" Classes="warn" />
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,6,0,0">
+                <Button x:Name="CloseButton" Content="{loc:Tr Status.Close}" Classes="ghost" />
+                <Button x:Name="EndButton" Content="{loc:Tr Status.End}" Classes="primary" />
+            </StackPanel>
         </StackPanel>
-    </StackPanel>
+    </Border>
 </Window>

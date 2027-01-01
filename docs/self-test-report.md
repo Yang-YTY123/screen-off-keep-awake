@@ -1,6 +1,6 @@
 # 自测报告（Windows 靶机实测）
 
-被测版本：Lidless 1.0.1（`Lidless-v1.0.1-win-x64.zip` 自包含单文件；`dist\Lidless.exe` 为框架依赖版）；1.0.0 的历史实测数据保留在 §3–§9。
+被测版本：Lidless 1.0.2（`Lidless-v1.0.2-win-x64.zip` 自包含单文件；`dist\Lidless.exe` 为框架依赖版）；1.0.0 / 1.0.1 的历史实测数据保留在 §3–§10。
 测试日期：2026-12-06　测试人：开发方（lead），全部在用户提供的唯一靶机上执行。
 
 ---
@@ -296,6 +296,41 @@
 
 - ④⑤ 的「真实 Win+L」路径无法在本会话内自动化：解锁需要在安全桌面上输入 PIN，用户模式下无法代劳。代码路径由单元测试与日志覆盖，真机一键复验见 `verification-steps.md` 的 D/E 两节。
 - 锁屏期间系统仍会在你按键后点亮锁屏（Windows 行为），Lidless 不再额外点亮 10 秒；两者叠加时体感仍可能在 2 秒超时内亮一下——这是系统锁屏自己画的，不是提示界面。
-## 11. 复测方式
+## 11. 2027-01-01 锁屏故障修复、UI 重写（Fluent 2）与复测
+
+### 11.1 锁屏根因（靶机实测证据）
+
+- 2026-12-31 22:38 的日志与系统事件：22:38:17.505 `Kernel-Power 506`「进入新型待机 原因: Idle Timeout」；22:38:17.571 `Winlogon 811/812` 通知事件 4（SessionLock，+66 ms）；随后任一输入唤醒（507 退出）直接显示锁屏界面。代码中没有任何 `LockWorkStation` 调用。
+- 根因：Windows 11 在 Modern Standby 机器上由「关闭屏幕」空闲超时触发灭屏时，会按用户级 `HKCU\Control Panel\Desktop\DelayLockInterval`（秒）延迟锁定：锁定时刻 = 关闭屏幕超时 + DelayLockInterval。本机该值为 0（每次），因此灭屏瞬间系统自己锁屏。§0 中「测试时已关闭唤醒时需要登录」是上一版测试的环境前提，不是程序能控制的状态；现在无论该设置如何，都会被新的修复覆盖。
+- `CONSOLELOCK` 电源项在本机 AC/DC 均为 1，普通用户不可写（`powercfg /setacvalueindex` 返回权限不足，`PowerWriteACValueIndex` 返回 5），且在现代待机上不控制该行为；所以不改它。
+
+### 11.2 修复实现
+
+- 新增 `src/Lidless/Platform/Windows/DelayLockSetting.cs`：读写并恢复 `HKCU\Control Panel\Desktop\DelayLockInterval`（DWORD）；会话期间写入 `0xFFFFFFFF`（永不要求重新登录）；记录原值是否存在；结束时写回原值（原本不存在则删除该值）。
+- `src/Lidless/Platform/Windows/WindowsPanelService.cs`：备份文件 `%LOCALAPPDATA%\Lidless\video-idle-backup.txt` 改为 4 字段（AC 超时、DC 超时、DelayLock 是否存在、DelayLock 原值），兼容旧 2 字段备份；临时写入顺序为 DelayLock → VIDEOIDLE 2 秒；任一步失败回滚；唤醒/取消/超时都恢复两项设置并删除备份；启动时孤儿备份同时支持两种格式；诊断信息加入 DelayLock 状态。
+- 不改任何持久系统设置：会话结束/程序退出/异常终止后下次启动恢复；全程不调用 `LockWorkStation`。
+
+### 11.3 真机实测（2027-01-01 01:37:40–01:37:51，靶机，Release 构建）
+
+- 开始前：`DelayLockInterval`=0，桌面 `Default`。
+- 01:37:42.660 倒计时 2 秒；01:37:44.785 快捷键监听就绪；01:37:47.620 `Kernel-Power 506`（Idle Timeout）与 566；01:37:47.650 `[熄屏达成]`（`CONSOLE_DISPLAY_STATE` 1→0，耗时 2.8 秒）。
+- 熄屏期间：`DelayLockInterval`=0xFFFFFFFF，桌面仍为 `Default`；自启动以来 `Winlogon 811/812` 锁屏事件 **0 条**。
+- 01:37:51.164 注入一次鼠标输入 → `[内屏已点亮（用户输入）]`；01:37:51.272 `[唤醒] 会话结束（正常唤醒，持续 6 秒）`；01:37:51.308 `Kernel-Power 507` 退出。
+- 唤醒后：`DelayLockInterval` 恢复 0，桌面 `Default`，无锁屏界面；`powercfg /q` 确认 `VIDEOIDLE` AC=0 / DC=1800 已恢复；`CONSOLELOCK` 保持 1/1 未改动；无遗留备份文件。
+- 单元测试 36/36 通过；Release 发布 0 警告 0 错误。
+
+### 11.4 UI 重写与文案
+
+- 全应用改为微软 Fluent 2 / WinUI 3 深色视觉：`App.axaml` 增加深色资源与强调色；`Ui/AppStyles.axaml`、`MainWindow.axaml`、`SettingsView.axaml`、`Dialogs.cs`、`StatusWindow.axaml`、`HistoryWindow.cs`、`LogWindow.cs`、`LogView.axaml`、`SessionListView.axaml` 等统一为分层深灰 + 细分隔线 + 系统强调色；中英双语同步。
+- 主界面「这是什么」替换为新文案（仅保留两段）：「本软件有什么用：…」与「边界 / 不锁屏、无需管理员权限。」；旧「一句话原理」「怎么用」键删除；首次运行引导正文同步为不误导的新表述；防误触黑色提示屏 `OverlayWindow` 未改。
+- 新截图（合成数据，无真实桌面内容）：`docs/screenshots/main-zh.png`、`main-en.png`、`countdown-zh.png`、`off-sim-zh.png`、`ended-sim-zh.png`、`history-zh.png`；`overlay-zh.png` 原样沿用（提示屏未改）。
+
+### 11.5 如实说明
+
+- 当前 HEAD（v1.0.1）源码本来就没有 30 秒冷却期与多显示器逻辑（旧版 v1.0.0 exe 有 30 秒冷却期；README 的 30 秒冷却描述为历史文案，本轮未改行为）。
+- 外部程序占用显示器（ToDesk、CrossDeviceService、播放器等）时，系统不会熄灭面板；工具会在 14 秒后报失败并列出疑似进程、恢复全部临时设置。
+- 手动 `Win+L` 锁屏路径本身不变：锁屏由用户发起，仍按 README「手动锁屏时会发生什么」一节行为处理。
+
+## 12. 复测方式
 
 见 `docs/verification-steps.md`（按 A–L 各节逐步验收，含每条红线的通过判据与失败时的取证命令）。

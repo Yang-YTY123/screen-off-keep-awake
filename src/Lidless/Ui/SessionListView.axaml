@@ -3,7 +3,7 @@
              xmlns:loc="using:Lidless.Core.Localization"
              x:Class="Lidless.Ui.SessionListView">
 
-    <Grid RowDefinitions="Auto,Auto,*" Margin="16">
+    <Grid RowDefinitions="Auto,Auto,*" Margin="20">
         <TextBlock Grid.Row="0" Text="{loc:Tr Hist.Title}" Classes="section" />
         <TextBlock Grid.Row="1" Classes="hint" Margin="0,4,0,12"
                    Text="{loc:Tr Hist.Hint}" />
