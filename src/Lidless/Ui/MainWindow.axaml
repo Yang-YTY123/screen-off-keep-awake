@@ -5,7 +5,7 @@
         xmlns:loc="using:Lidless.Core.Localization"
         x:Class="Lidless.Ui.MainWindow"
         Title="{loc:Tr Main.WindowTitle}"
-        Width="840" Height="920"
+        Width="840" Height="980"
         MinWidth="740" MinHeight="660"
         Background="{StaticResource AppBackgroundBrush}">
 
@@ -91,6 +91,16 @@
                                 <TextBlock TextWrapping="Wrap" Text="{loc:Tr Main.About.What}" />
                                 <TextBlock TextWrapping="Wrap" Classes="hint"
                                            Text="{loc:Tr Main.About.Limits}" />
+                                <TextBlock TextWrapping="Wrap" Classes="hint">
+                                    <Run Text="{loc:Tr Main.About.Feedback.Lead}" />
+                                    <InlineUIContainer>
+                                        <HyperlinkButton Content="{loc:Tr Main.About.Feedback.LinkText}"
+                                                         NavigateUri="https://github.com/Yang-YTY123/screen-off-keep-awake"
+                                                         Padding="0" Margin="0" MinHeight="0"
+                                                         FontSize="12.5" VerticalAlignment="Center" />
+                                    </InlineUIContainer>
+                                    <Run Text="{loc:Tr Main.About.Feedback.Suffix}" />
+                                </TextBlock>
                             </StackPanel>
                         </Border>
                     </StackPanel>

@@ -1,6 +1,6 @@
 {
     "zh":  {
-               "Main.WindowTitle":  "Lidless · 内屏熄屏工具",
+               "Main.WindowTitle":  "Lidless · 内屏熄屏工具 · GitHub：Yang-YTY123",
                "Main.Tagline":  "真熄屏，输入即唤醒 —— 不锁屏，不冻结",
                "Main.Log":  "日志",
                "Main.History":  "历史",
@@ -12,7 +12,10 @@
                "Main.LastSession.ViewAll":  "查看全部 →",
                "Main.LastSession.Empty":  "还没有记录。第一次熄屏结束后，这里会显示时长、结束时间与结束原因。",
                "Main.About.What":  "本软件有什么用：\n完全关闭笔记本屏幕，但电脑全程保持全速运行，不睡眠，尤其不会进入锁屏，适合不合盖过夜跑编译、渲染、下载等长任务。",
-               "Main.About.Limits":  "边界\n不锁屏、无需管理员权限。",
+               "Main.About.Limits":  "边界：\n不锁屏、无需管理员权限。",
+               "Main.About.Feedback.Lead":  "问题反馈：\n我的项目页：",
+               "Main.About.Feedback.LinkText":  "https://github.com/Yang-YTY123/screen-off-keep-awake",
+               "Main.About.Feedback.Suffix":  "，如您在使用中遇到问题，欢迎来我的项目issue提出！",
                "Main.Countdown.Section":  "倒计时中",
                "Main.Countdown.Unit":  "秒后熄灭内屏",
                "Main.Countdown.AntiMistouchHint":  "防误触已开启 · 结束时请按",
@@ -92,7 +95,7 @@
                "Main.Log.NotifyFailed":  "通知弹窗显示失败：{0}"
            },
     "en":  {
-               "Main.WindowTitle":  "Lidless · Laptop Panel Off",
+               "Main.WindowTitle":  "Lidless · Laptop Panel Off · GitHub: Yang-YTY123",
                "Main.Tagline":  "Real panel power-off, any input wakes it — no lock screen, no freeze",
                "Main.Log":  "Log",
                "Main.History":  "History",
@@ -104,7 +107,10 @@
                "Main.LastSession.ViewAll":  "View all →",
                "Main.LastSession.Empty":  "No sessions yet. After your first panel-off session, its duration, end time and reason will appear here.",
                "Main.About.What":  "What is this for:\nCompletely turns off the laptop screen while the computer keeps running at full speed, without sleeping, and in particular without entering the lock screen. Built for overnight builds, renders, downloads and other long tasks with the lid open.",
-               "Main.About.Limits":  "Boundary\nNo lock screen; no administrator rights required.",
+               "Main.About.Limits":  "Boundary:\nNo lock screen; no administrator rights required.",
+               "Main.About.Feedback.Lead":  "Feedback:\nMy project page: ",
+               "Main.About.Feedback.LinkText":  "https://github.com/Yang-YTY123/screen-off-keep-awake",
+               "Main.About.Feedback.Suffix":  ", if you run into issues while using it, please feel free to open an issue on my project!",
                "Main.Countdown.Section":  "Countdown",
                "Main.Countdown.Unit":  "seconds until the panel goes dark",
                "Main.Countdown.AntiMistouchHint":  "Anti-mistouch is on · press when you\u0027re done",
